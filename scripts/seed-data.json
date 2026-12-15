@@ -1,0 +1,721 @@
+{
+ "settings": {
+  "main": {
+   "siteName": "سوقنا اليمني",
+   "enName": "SOUQ YEMEN",
+   "tagline": "سوقك اليمني، أقرب إلى يومك",
+   "heroTitle": "كل ما تبحث عنه في سوق واحد",
+   "heroSubtitle": "وجهتك الأولى لاكتشاف أفضل المنتجات والمتاجر المحلية، مع تجربة تسوق متكاملة ومنتجات ثقة أصلية، وتوصيل سريع ومباشر إلى باب بيتك.",
+   "searchPlaceholder": "ابحث عن منتجك أو متجرك...",
+   "currency": "ر.ي",
+   "supportHours": "من 9 صباحاً إلى 10 مساءً",
+   "supportEmail": "",
+   "supportPhone": "",
+   "deliveryNote": "طلبات المطاعم وزاد تصل خلال 25 إلى 45 دقيقة.",
+   "payments": [
+    "الدفع عند الاستلام",
+    "محفظة إلكترونية",
+    "فيزا",
+    "ماستركارد",
+    "أبل باي"
+   ],
+   "about": "منظومة واحدة تجمع مختلف احتياجاتك اليومية: المول، زاد، المطاعم، المنتجات العالمية، دولي، ورياح (مرسول) — ستة أبواب لتصل إلى ما تحتاجه بسهولة.",
+   "footerNote": "مشروع ويب مستقل أُعيد بناؤه من الصفر. المحتويات الظاهرة مستخرجة من الموقع الرسمي sulimanplus.com وصفحة التطبيق على Google Play، مع الإشارة إلى ما تعذّر الوصول إليه.",
+   "sourceNote": "https://sulimanplus.com",
+   "social": {
+    "x": "",
+    "instagram": "",
+    "tiktok": "",
+    "facebook": ""
+   },
+   "freeDeliveryThreshold": 0,
+   "deliveryFee": 0
+  }
+ },
+ "doors": {
+  "mall": {
+   "id": "mall",
+   "name": "المول",
+   "alias": "",
+   "title": "الوجهة الكبرى",
+   "tagline": "المتاجر والمنتجات المتنوعة",
+   "desc": "وجهتك لاكتشاف آلاف المتاجر والمنتجات في تجربة تسوق راقية ومتكاملة.",
+   "cta": "استكشف المول",
+   "icon": "mall",
+   "color": "#0f766e",
+   "order": 1,
+   "active": true
+  },
+  "zaad": {
+   "id": "zaad",
+   "name": "زاد",
+   "alias": "هايبرد",
+   "title": "طازج ويومي",
+   "tagline": "المقاضي والمؤونة اليومية",
+   "desc": "احتياجاتك اليومية ومقاضي البيت في طريقها إليك بعناية تامة.",
+   "cta": "تسوّق المقاضي",
+   "icon": "basket",
+   "color": "#15803d",
+   "order": 2,
+   "active": true
+  },
+  "restaurants": {
+   "id": "restaurants",
+   "name": "المطاعم",
+   "alias": "",
+   "title": "تصل ساخنة",
+   "tagline": "أطباقك المفضلة وتجارب التذوق",
+   "desc": "وجبتك المفضلة وتجارب التذوق الشهية، أقرب مما تتخيل.",
+   "cta": "اطلب وجبتك",
+   "icon": "restaurant",
+   "color": "#b45309",
+   "order": 3,
+   "active": true
+  },
+  "world": {
+   "id": "world",
+   "name": "عالمي",
+   "alias": "",
+   "title": "خيارات عالمية",
+   "tagline": "منتجات وعلامات تجارية عالمية",
+   "desc": "اكتشف منتجات متنوعة من الأسواق العالمية واجعل خياراتك أوسع.",
+   "cta": "اكتشف عالمي",
+   "icon": "globe",
+   "color": "#1d4ed8",
+   "order": 4,
+   "active": true
+  },
+  "dawli": {
+   "id": "dawli",
+   "name": "دولي",
+   "alias": "",
+   "title": "شحن عالمي",
+   "tagline": "الشحن والطلبات عبر الحدود",
+   "desc": "طلباتك من كبرى الأسواق العالمية تصل مباشرة إلى باب بيتك.",
+   "cta": "اكتشف الدولي",
+   "icon": "plane",
+   "color": "#7c3aed",
+   "order": 5,
+   "active": true
+  },
+  "marsoul": {
+   "id": "marsoul",
+   "name": "رياح",
+   "alias": "مرسول",
+   "title": "توصيل خاص",
+   "tagline": "إرسال الطرود والهدايا",
+   "desc": "عندك هدية أو غرض تبي توصله؟ خلّها مرسول بين يديك وبأمان تام.",
+   "cta": "أرسل طردك",
+   "icon": "box",
+   "color": "#be123c",
+   "order": 6,
+   "active": true
+  }
+ },
+ "categories": {
+  "drinks": {
+   "id": "drinks",
+   "name": "المشروبات",
+   "icon": "basket",
+   "doorId": "zaad",
+   "order": 1,
+   "active": true
+  },
+  "restaurants": {
+   "id": "restaurants",
+   "name": "المطاعم",
+   "icon": "restaurant",
+   "doorId": "restaurants",
+   "order": 2,
+   "active": true
+  },
+  "electronics": {
+   "id": "electronics",
+   "name": "الإلكترونيات",
+   "icon": "chip",
+   "doorId": "mall",
+   "order": 3,
+   "active": true
+  },
+  "devices": {
+   "id": "devices",
+   "name": "أجهزة",
+   "icon": "device",
+   "doorId": "mall",
+   "order": 4,
+   "active": true
+  },
+  "fashion": {
+   "id": "fashion",
+   "name": "الأزياء",
+   "icon": "shirt",
+   "doorId": "mall",
+   "order": 5,
+   "active": true
+  },
+  "perfume": {
+   "id": "perfume",
+   "name": "العطور",
+   "icon": "spray",
+   "doorId": "mall",
+   "order": 6,
+   "active": true
+  },
+  "home": {
+   "id": "home",
+   "name": "منزل",
+   "icon": "home",
+   "doorId": "mall",
+   "order": 7,
+   "active": true
+  },
+  "care": {
+   "id": "care",
+   "name": "عناية",
+   "icon": "heart",
+   "doorId": "zaad",
+   "order": 8,
+   "active": true
+  },
+  "pharmacy": {
+   "id": "pharmacy",
+   "name": "دواء",
+   "icon": "pill",
+   "doorId": "zaad",
+   "order": 9,
+   "active": true
+  }
+ },
+ "products": {
+  "specialty-coffee": {
+   "id": "specialty-coffee",
+   "name": "قهوة مختصة",
+   "desc": "Yemeni specialty coffee. Verified verbatim description from the official site: قهوة يمنية أصلية بنكهة غنية ورائحة تأسر الحواس، من أجود المحاصيل المحلية.",
+   "icon": "coffee",
+   "price": null,
+   "categoryId": "drinks",
+   "doorId": "zaad",
+   "badge": "منتج مميز",
+   "rating": null,
+   "image": "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=900&q=85",
+   "order": 1,
+   "active": true,
+   "storeId": null,
+   "stock": null
+  },
+  "colombian-coffee": {
+   "id": "colombian-coffee",
+   "name": "قهوة مختصة كولومبية",
+   "desc": "بن طازج — من زاد.",
+   "icon": "coffee",
+   "price": 68,
+   "categoryId": "drinks",
+   "doorId": "zaad",
+   "badge": "الأكثر طلباً",
+   "rating": 4.9,
+   "image": "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=900&q=85",
+   "order": 2,
+   "active": true,
+   "storeId": null,
+   "stock": null
+  },
+  "classic-burger": {
+   "id": "classic-burger",
+   "name": "برجر كلاسيك",
+   "desc": null,
+   "icon": "burger",
+   "price": null,
+   "categoryId": "restaurants",
+   "doorId": "restaurants",
+   "badge": null,
+   "rating": null,
+   "image": "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=900&q=85",
+   "order": 3,
+   "active": true,
+   "storeId": null,
+   "stock": null
+  },
+  "wireless-headphones": {
+   "id": "wireless-headphones",
+   "name": "سماعات لاسلكية",
+   "desc": null,
+   "icon": "headphones",
+   "price": null,
+   "categoryId": "electronics",
+   "doorId": "mall",
+   "badge": null,
+   "rating": null,
+   "image": "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=900&q=85",
+   "order": 4,
+   "active": true,
+   "storeId": null,
+   "stock": null
+  },
+  "pro-headphones": {
+   "id": "pro-headphones",
+   "name": "سماعات احترافية",
+   "desc": "صوت محيطي.",
+   "icon": "headphones",
+   "price": 280,
+   "categoryId": "electronics",
+   "doorId": "mall",
+   "badge": "إصدار حصري",
+   "rating": null,
+   "image": "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=900&q=85",
+   "order": 5,
+   "active": true,
+   "storeId": null,
+   "stock": null
+  },
+  "luxury-perfume": {
+   "id": "luxury-perfume",
+   "name": "عطر فاخر",
+   "desc": null,
+   "icon": "perfume",
+   "price": null,
+   "categoryId": "perfume",
+   "doorId": "mall",
+   "badge": null,
+   "rating": null,
+   "image": "https://images.unsplash.com/photo-1523293182086-7651a899d37f?w=900&q=85",
+   "order": 6,
+   "active": true,
+   "storeId": null,
+   "stock": null
+  },
+  "sport-shoe": {
+   "id": "sport-shoe",
+   "name": "حذاء رياضي",
+   "desc": null,
+   "icon": "shoe",
+   "price": 240,
+   "categoryId": "fashion",
+   "doorId": "mall",
+   "badge": null,
+   "rating": null,
+   "image": "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=900&q=85",
+   "order": 7,
+   "active": true,
+   "storeId": null,
+   "stock": null
+  },
+  "sneakers": {
+   "id": "sneakers",
+   "name": "سنيكرز عصري فاخر",
+   "desc": "متوفر الآن.",
+   "icon": "shoe",
+   "price": 240,
+   "categoryId": "fashion",
+   "doorId": "mall",
+   "badge": "متوفر الآن",
+   "rating": null,
+   "image": "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=900&q=85",
+   "order": 8,
+   "active": true,
+   "storeId": null,
+   "stock": null
+  },
+  "smart-watch": {
+   "id": "smart-watch",
+   "name": "ساعة ذكية",
+   "desc": null,
+   "icon": "watch",
+   "price": 320,
+   "categoryId": "devices",
+   "doorId": "mall",
+   "badge": null,
+   "rating": null,
+   "image": null,
+   "order": 9,
+   "active": true,
+   "storeId": null,
+   "stock": null
+  },
+  "dallah": {
+   "id": "dallah",
+   "name": "دلة الضيافة الفاخرة",
+   "desc": "نحاس طبيعي منقوش.",
+   "icon": "dallah",
+   "price": 185,
+   "categoryId": "home",
+   "doorId": "mall",
+   "badge": "وفر 15%",
+   "rating": 4.9,
+   "image": null,
+   "order": 10,
+   "active": true,
+   "storeId": null,
+   "stock": null
+  },
+  "saffron": {
+   "id": "saffron",
+   "name": "زعفران ملكي نقيل",
+   "desc": null,
+   "icon": "saffron",
+   "price": 60,
+   "categoryId": "home",
+   "doorId": "mall",
+   "badge": null,
+   "rating": null,
+   "image": null,
+   "order": 11,
+   "active": true,
+   "storeId": null,
+   "stock": null
+  }
+ },
+ "banners": {
+  "b1": {
+   "id": "b1",
+   "title": "خصم 20% على أول طلب",
+   "subtitle": "استخدم كود FIRST20 عند إتمام الطلب",
+   "code": "FIRST20",
+   "cta": "تسوّق الآن",
+   "link": "/offers",
+   "gradient": [
+    "#0f766e",
+    "#065f46"
+   ],
+   "order": 1,
+   "active": true
+  },
+  "b2": {
+   "id": "b2",
+   "title": "قهوة يمنية أصلية",
+   "subtitle": "من أجود المحاصيل المحلية — توصيل سريع حتى بابك",
+   "cta": "تصفّح المشروبات",
+   "link": "/category/drinks",
+   "gradient": [
+    "#7c2d12",
+    "#b45309"
+   ],
+   "order": 2,
+   "active": true
+  },
+  "b3": {
+   "id": "b3",
+   "title": "ستة أبواب… تجربة واحدة",
+   "subtitle": "المول • زاد • المطاعم • عالمي • دولي • رياح",
+   "cta": "اكتشف الأبواب",
+   "link": "/doors",
+   "gradient": [
+    "#1e3a8a",
+    "#3730a3"
+   ],
+   "order": 3,
+   "active": true
+  }
+ },
+ "offers": {
+  "first20": {
+   "id": "first20",
+   "title": "خصم 20% على أول طلب",
+   "code": "FIRST20",
+   "percent": 20,
+   "active": true,
+   "minTotal": 0,
+   "order": 1
+  }
+ },
+ "navItems": {
+  "home": {
+   "id": "home",
+   "label": "الرئيسية",
+   "icon": "home",
+   "path": "/",
+   "order": 1,
+   "active": true
+  },
+  "stores": {
+   "id": "stores",
+   "label": "المتاجر",
+   "icon": "store",
+   "path": "/stores",
+   "order": 2,
+   "active": true
+  },
+  "orders": {
+   "id": "orders",
+   "label": "الطلبات",
+   "icon": "receipt",
+   "path": "/orders",
+   "order": 3,
+   "active": true
+  },
+  "favorites": {
+   "id": "favorites",
+   "label": "المفضلة",
+   "icon": "heart",
+   "path": "/favorites",
+   "order": 4,
+   "active": true
+  },
+  "account": {
+   "id": "account",
+   "label": "حسابي",
+   "icon": "user",
+   "path": "/account",
+   "order": 5,
+   "active": true
+  }
+ },
+ "features": {
+  "01": {
+   "id": "01",
+   "num": "01",
+   "title": "ثقة وأمان",
+   "desc": "حماية مشفرة ومعاملات مالية موثوقة 100%",
+   "icon": "shield",
+   "order": 1,
+   "active": true
+  },
+  "02": {
+   "id": "02",
+   "num": "02",
+   "title": "توصيل سريع",
+   "desc": "شحن مباشر يصل بعناية فائقة حتى باب بيتك",
+   "icon": "truck",
+   "order": 2,
+   "active": true
+  },
+  "03": {
+   "id": "03",
+   "num": "03",
+   "title": "استرجاع وضمان",
+   "desc": "ضمان أصالة المنتجات واستبدال واسترجاع سلس",
+   "icon": "return",
+   "order": 3,
+   "active": true
+  },
+  "04": {
+   "id": "04",
+   "num": "04",
+   "title": "تقييمات موثوقة",
+   "desc": "تجارب متسوقين حقيقية ومتاجر معتمدة ومضمونة",
+   "icon": "star",
+   "order": 4,
+   "active": true
+  }
+ },
+ "steps": {
+  "01": {
+   "id": "01",
+   "num": "01",
+   "title": "اكتشف",
+   "desc": "تصفّح آلاف المنتجات والمتاجر المميزة.",
+   "order": 1,
+   "active": true
+  },
+  "02": {
+   "id": "02",
+   "num": "02",
+   "title": "اختر",
+   "desc": "قارن الخيارات وحدد ما يناسب ذوقك.",
+   "order": 2,
+   "active": true
+  },
+  "03": {
+   "id": "03",
+   "num": "03",
+   "title": "اطلب",
+   "desc": "أضف لسلتك بضغطة زر واحدة.",
+   "order": 3,
+   "active": true
+  },
+  "04": {
+   "id": "04",
+   "num": "04",
+   "title": "ادفع",
+   "desc": "دفع إلكتروني آمن ومشفّر بخيارات متعددة.",
+   "order": 4,
+   "active": true
+  },
+  "05": {
+   "id": "05",
+   "num": "05",
+   "title": "استلم",
+   "desc": "شحن سريع ومباشر حتى باب بيتك.",
+   "order": 5,
+   "active": true
+  }
+ },
+ "values": {
+  "01": {
+   "id": "01",
+   "num": "01",
+   "title": "النمو",
+   "desc": "ربط متكامل وتوسع مستمر",
+   "order": 1,
+   "active": true
+  },
+  "02": {
+   "id": "02",
+   "num": "02",
+   "title": "الجودة",
+   "desc": "معايير رفيعة وتجربة حديثة",
+   "order": 2,
+   "active": true
+  },
+  "03": {
+   "id": "03",
+   "num": "03",
+   "title": "الأمان",
+   "desc": "حماية وموثوقية في كل خطوة",
+   "order": 3,
+   "active": true
+  },
+  "04": {
+   "id": "04",
+   "num": "04",
+   "title": "المجتمع",
+   "desc": "تمكين أفراده وازدهار محلي",
+   "order": 4,
+   "active": true
+  }
+ },
+ "faqs": {
+  "q1": {
+   "id": "q1",
+   "q": "كيف أبدأ التسوق؟",
+   "a": "افتح التطبيق، اختر الباب الذي تحتاجه (المول، زاد، المطاعم، دواء، دولي، رياح)، تصفح المنتجات والخدمات، ثم أكمل طلبك بخطوات سهلة وآمنة.",
+   "order": 1,
+   "active": true
+  },
+  "q2": {
+   "id": "q2",
+   "q": "ما هي طرق الدفع المتاحة؟",
+   "a": "ندعم وسائل الدفع المعتمدة: أبل باي (Apple Pay)، فيزا، ماستركارد، والمحفظة الرقمية، بالإضافة إلى الدفع عند الاستلام.",
+   "order": 2,
+   "active": true
+  },
+  "q3": {
+   "id": "q3",
+   "q": "كيف أتابع حالة طلبي؟",
+   "a": "تصلك إشعارات بكل مرحلة من التجهيز وحتى خروج الطلب، مع متابعة حالة الطلب من صفحة «طلباتي».",
+   "order": 3,
+   "active": true
+  },
+  "q4": {
+   "id": "q4",
+   "q": "كم يستغرق التوصيل عادةً؟",
+   "a": "طلبات المطاعم وزاد تصل خلال 25 إلى 45 دقيقة، بينما طلبات المول والمتاجر تصل في نفس اليوم أو بالموعد الذي تحدده بنفسك.",
+   "order": 4,
+   "active": true
+  },
+  "q5": {
+   "id": "q5",
+   "q": "هل يمكنني الطلب من المتاجر الدولية؟",
+   "a": "نعم، عبر قسم «دولي» نتكفل بإجراءات الشحن الجوي والتخليص الجمركي وتوصيل المنتجات العالمية حتى باب منزلك.",
+   "order": 5,
+   "active": true
+  },
+  "q6": {
+   "id": "q6",
+   "q": "ما هي خدمة رياح (مرسول)؟",
+   "a": "خدمة مخصصة لاستلام ونقل أي غرض خاص بك؛ مفاتيح منسية، مستندات عاجلة، أو شراء غرض من متجر محدد، مع كابتن مخصص لمهمتك.",
+   "order": 6,
+   "active": true
+  },
+  "q7": {
+   "id": "q7",
+   "q": "ماذا أفعل إذا واجهت مشكلة في طلبي؟",
+   "a": "فريق الدعم متاح لمساعدتك في أي ملاحظة، أو استبدال سريع للمنتج، أو معالجة الاسترجاع المالي.",
+   "order": 7,
+   "active": true
+  },
+  "q8": {
+   "id": "q8",
+   "q": "هل أستطيع استخدام الحساب لجميع الخدمات؟",
+   "a": "نعم، حساب موحّد يتيح لك الوصول لكافة الأقسام ومتابعة فواتيرك وطلباتك دون الحاجة لتطبيقات متعددة.",
+   "order": 8,
+   "active": true
+  }
+ },
+ "stores": {},
+ "pages": {
+  "about": {
+   "id": "about",
+   "title": "من نحن",
+   "body": "نؤمن بأن التسوق أكثر من مجرد عملية شراء، بل هو تجربة حياة.\n\nرؤيتنا: أن نكون السوق الرقمي الأول في اليمن بأكملها.\nرسالتنا: تقديم تجربة تسوق استثنائية لكل فرد في مجتمعنا.",
+   "order": 1,
+   "active": true
+  },
+  "privacy": {
+   "id": "privacy",
+   "title": "سياسة الخصوصية",
+   "body": "نحفظ بياناتك ولا نشاركها مع أي طرف ثالث. تُستخدم البيانات فقط لإتمام الطلبات والتواصل معك.\n\n(نص أولي قابل للتعديل بالكامل من لوحة الإدارة.)",
+   "order": 2,
+   "active": true
+  },
+  "terms": {
+   "id": "terms",
+   "title": "الشروط والأحكام",
+   "body": "باستخدامك المنصة فإنك توافق على شروط الاستخدام وسياسة الاستبدال والاسترجاع.\n\n(نص أولي قابل للتعديل بالكامل من لوحة الإدارة.)",
+   "order": 3,
+   "active": true
+  },
+  "help": {
+   "id": "help",
+   "title": "الدعم والمساعدة",
+   "body": "تصفح، اختر، اطلب، ادفع، استلم.\n\nللتواصل: استخدم بيانات الدعم الظاهرة في تذييل الموقع.",
+   "order": 4,
+   "active": true
+  }
+ },
+ "homeSections": {
+  "banners": {
+   "id": "banners",
+   "title": "العروض",
+   "order": 1,
+   "active": true
+  },
+  "doors": {
+   "id": "doors",
+   "title": "أبواب السوق",
+   "order": 2,
+   "active": true
+  },
+  "categories": {
+   "id": "categories",
+   "title": "التصنيفات",
+   "order": 3,
+   "active": true
+  },
+  "featured": {
+   "id": "featured",
+   "title": "الأكثر طلباً",
+   "order": 4,
+   "active": true
+  },
+  "products": {
+   "id": "products",
+   "title": "من سليمان",
+   "order": 5,
+   "active": true
+  },
+  "stores": {
+   "id": "stores",
+   "title": "متاجر موثوقة",
+   "order": 6,
+   "active": true
+  },
+  "features": {
+   "id": "features",
+   "title": "لماذا سوقنا اليمني؟",
+   "order": 7,
+   "active": true
+  },
+  "steps": {
+   "id": "steps",
+   "title": "كيف تعمل المنصة؟",
+   "order": 8,
+   "active": true
+  },
+  "faq": {
+   "id": "faq",
+   "title": "الأسئلة الشائعة",
+   "order": 9,
+   "active": true
+  }
+ }
+}

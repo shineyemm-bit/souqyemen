@@ -1,0 +1,7 @@
+{
+  "name": "souqyemen-scripts",
+  "private": true,
+  "type": "module",
+  "scripts": { "seed": "node seed.mjs" },
+  "dependencies": { "firebase-admin": "^12.7.0" }
+}

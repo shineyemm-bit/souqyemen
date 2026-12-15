@@ -1,0 +1,48 @@
+name: Deploy سوقنا اليمني to Firebase
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: |
+          npm install --no-audit --no-fund --prefix site
+          npm install --no-audit --no-fund --prefix admin
+          npm install --no-audit --no-fund --prefix scripts
+
+      - name: Build customer site + admin panel
+        run: |
+          npm run build --prefix site
+          npm run build --prefix admin
+
+      - name: Authenticate to Google Cloud (Firebase service account)
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+
+      - name: Deploy Hosting + Firestore rules
+        run: npx --yes firebase-tools@13 deploy --only hosting,firestore:rules --project souqyemen --non-interactive
+
+      - name: Seed / refresh Firestore catalogue (idempotent)
+        env:
+          ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+        run: node scripts/seed.mjs

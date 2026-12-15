@@ -1,0 +1,8 @@
+{
+  "name": "souqyemen-admin",
+  "private": true,
+  "type": "module",
+  "scripts": { "dev": "vite --host", "build": "vite build", "preview": "vite preview" },
+  "dependencies": { "firebase": "^11.1.0" },
+  "devDependencies": { "vite": "^5.4.11" }
+}
