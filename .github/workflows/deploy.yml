@@ -38,8 +38,12 @@ jobs:
         with:
           credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
 
-      - name: Deploy Hosting + Firestore rules
-        run: npx --yes firebase-tools@13 deploy --only hosting,firestore:rules --project souqyemen --non-interactive
+      - name: Deploy Hosting (customer site + admin site)
+        run: npx --yes firebase-tools@13 deploy --only hosting:souqyemen,hosting:souqyemen-admin --project souqyemen --non-interactive
+
+      - name: Deploy Firestore rules (best effort)
+        continue-on-error: true
+        run: npx --yes firebase-tools@13 deploy --only firestore:rules --project souqyemen --non-interactive
 
       - name: Seed / refresh Firestore catalogue (idempotent)
         env:
