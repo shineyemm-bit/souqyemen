@@ -536,7 +536,12 @@ window.addEventListener('popstate', () => { state.route = parseRoute(); render()
   onAuthStateChanged(auth, async (u) => {
     state.user = u; await checkAdmin(u); await loadOrders(); if (state.ready) render();
   });
-  await loadData();
+  // Never leave the user on the splash: render even if Firestore is slow or blocked.
+  const slow = setTimeout(() => {
+    if (!state.ready) { state.ready = true; render(); toast('تعذّر تحميل البيانات — أعد المحاولة'); }
+  }, 6000);
+  try { await loadData(); } catch (e) { console.warn('loadData', e); }
+  clearTimeout(slow);
   state.ready = true;
   render();
 })();
