@@ -8,7 +8,7 @@ service cloud.firestore {
     }
     function publicReadable(col) {
       return col in ['settings','doors','categories','subCategories','stores','products','banners','offers',
-                     'navItems','homeSections','faqs','features','steps','values'];
+                     'navItems','homeSections','faqs','features','steps','values','pages'];
     }
 
     // Public catalogue content: read for everyone, write for admins only.
