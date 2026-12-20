@@ -57,7 +57,7 @@ function render() {
   const root = document.getElementById('app');
   if (!state.ready) return;
   accentForRoute();
-  root.innerHTML = `<div class="phone">${body()}${bottomNav()}${fabs()}${state.drawer ? drawer() : ''}</div>`;
+  root.innerHTML = `<div class="phone" data-door="${esc(state.doorId||'')}">${body()}${bottomNav()}${fabs()}${state.drawer ? drawer() : ''}</div>`;
   initSlider();
   const s = settings();
   document.title = `${s.siteName || 'سوقنا اليمني'} — ${s.tagline || 'سوقك اليمني'}`;
@@ -97,7 +97,8 @@ document.addEventListener('click', async (e) => {
     case 'logout': await signOut(auth()); toast('تم تسجيل الخروج'); navigate('/'); break;
     case 'cancel-order': try { await cancelOrder(t.dataset.id); toast('تم إلغاء الطلب'); rerender(); } catch (x) { toast('تعذّر الإلغاء'); } break;
     case 'notif': toast('لا توجد إشعارات جديدة'); break;
-    case 'loc': case 'filter': case 'cam': toast('قريباً — هذه الخدمة قيد التجهيز'); break;
+    case 'loc': case 'zone': case 'cam': toast('قريباً — هذه الخدمة قيد التجهيز'); break;
+    case 'offers': navigate('/offers'); break;
   }
 });
 function auth() { return window.__auth; }
@@ -110,6 +111,8 @@ document.addEventListener('submit', async (e) => {
   try {
     if (kind === 'search') {
       const q = String(fd.get('q') || '').trim();
+      if (q) { state.recent = [q, ...(state.recent || []).filter((x) => x !== q)].slice(0, 8);
+        try { localStorage.setItem('sy_recent', JSON.stringify(state.recent)); } catch {} }
       navigate(`/search?q=${encodeURIComponent(q)}`);
     } else if (kind === 'login' || kind === 'signup') {
       if (kind === 'login') await signInWithEmailAndPassword(auth(), String(fd.get('email')), String(fd.get('password')));
