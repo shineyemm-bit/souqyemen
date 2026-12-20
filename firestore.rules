@@ -7,7 +7,7 @@ service cloud.firestore {
       return isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
     }
     function publicReadable(col) {
-      return col in ['settings','doors','categories','stores','products','banners','offers',
+      return col in ['settings','doors','categories','subCategories','stores','products','banners','offers',
                      'navItems','homeSections','faqs','features','steps','values'];
     }
 
