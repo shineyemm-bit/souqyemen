@@ -94,6 +94,12 @@ export async function loadData() {
     } catch (e) { console.warn('load', c, e.message); d[c] = []; }
   }));
   state.data = d;
+  try { if (Object.keys(d).some((k) => d[k] && d[k].length)) localStorage.setItem('sy_snapshot', JSON.stringify(d)); } catch {}
+}
+export function hydrate() {
+  try { const s = JSON.parse(localStorage.getItem('sy_snapshot') || 'null');
+    if (s && Object.keys(s).length) { state.data = s; return true; } } catch {}
+  return false;
 }
 export async function loadOrders() {
   if (!state.user) { state.orders = []; return; }

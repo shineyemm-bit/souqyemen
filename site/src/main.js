@@ -148,22 +148,27 @@ window.addEventListener('popstate', () => { state.route = parseRoute(); render()
 window.addEventListener('app:render', render);
 
 /* ---------- boot ---------- */
+window.addEventListener('error', (e) => {
+  const r = document.getElementById('app');
+  if (r && r.querySelector('.splash')) r.innerHTML = `<div class="splash"><p style="color:#B42318;font-weight:700">تعذّر تشغيل الواجهة</p><small style="font-size:11px;max-width:80%;text-align:center;direction:ltr">${esc(String(e.message || '').slice(0, 160))}</small></div>`;
+});
+
 (async function boot() {
   const root = document.getElementById('app');
-  root.innerHTML = `<div class="splash"><div class="spin"></div><p>جاري التحميل…</p></div>`;
-  const { auth: fbAuth } = await import('./core.js');
-  window.__auth = fbAuth;
-  onAuthStateChanged(fbAuth, async (u) => {
+  const core = await import('./core.js');
+  window.__auth = core.auth;
+  // 1) رسم فوري من آخر نسخة محفوظة (إن وجدت) بدون انتظار الشبكة
+  if (core.hydrate()) { state.ready = true; state.route = parseRoute(); try { render(); } catch (e) { console.warn(e); } }
+  // 2) الاستماع لحالة الدخول
+  onAuthStateChanged(core.auth, async (u) => {
     state.user = u;
     await checkAdmin(u);
     await loadOrders();
-    if (state.ready) { if (state.route.path === '/checkout' || state.route.path === '/account' || state.route.path === '/orders' || state.route.path === '/cart') render(); else render(); }
+    if (state.ready) render();
   });
-  const slow = setTimeout(() => {
-    if (!state.ready) { state.ready = true; state.data = state.data || {}; try { render(); } catch {} toast('تعذّر تحميل البيانات — تحقق من الاتصال'); }
-  }, 7000);
+  // 3) تحميل أحدث البيانات ثم إعادة الرسم
+  checkAdmin(core.auth.currentUser || null);
   try { await loadData(); } catch (e) { console.warn(e); }
-  clearTimeout(slow);
   state.ready = true;
   state.route = parseRoute();
   render();
