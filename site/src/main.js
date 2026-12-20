@@ -158,7 +158,9 @@ window.addEventListener('error', (e) => {
   const core = await import('./core.js');
   window.__auth = core.auth;
   // 1) رسم فوري من آخر نسخة محفوظة (إن وجدت) بدون انتظار الشبكة
-  if (core.hydrate()) { state.ready = true; state.route = parseRoute(); try { render(); } catch (e) { console.warn(e); } }
+  let early = core.hydrate();
+  if (!early) { try { early = await core.loadStatic(); } catch {} }
+  if (early) { state.ready = true; state.route = parseRoute(); try { render(); } catch (e) { console.warn(e); } }
   // 2) الاستماع لحالة الدخول
   onAuthStateChanged(core.auth, async (u) => {
     state.user = u;

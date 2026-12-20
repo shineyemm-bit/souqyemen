@@ -96,6 +96,15 @@ export async function loadData() {
   state.data = d;
   try { if (Object.keys(d).some((k) => d[k] && d[k].length)) localStorage.setItem('sy_snapshot', JSON.stringify(d)); } catch {}
 }
+export async function loadStatic() {
+  try {
+    const r = await fetch('/data/catalog.json', { cache: 'force-cache' });
+    if (!r.ok) return false;
+    const j = await r.json();
+    if (j && Object.keys(j).length) { state.data = j; return true; }
+  } catch {}
+  return false;
+}
 export function hydrate() {
   try { const s = JSON.parse(localStorage.getItem('sy_snapshot') || 'null');
     if (s && Object.keys(s).length) { state.data = s; return true; } } catch {}
