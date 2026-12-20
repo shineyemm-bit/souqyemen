@@ -21,12 +21,13 @@ const SITE = 'https://souqyemen.web.app';
 
 /* collections exposed in the admin */
 const COLLECTIONS = [
-  { id: 'products', label: 'المنتجات', icon: '📦', fields: ['name', 'price', 'doorId', 'categoryId', 'storeId', 'badge', 'rating', 'image', 'icon', 'desc', 'order', 'active'], cols: ['name', 'price', 'doorId', 'categoryId', 'order', 'active'] },
-  { id: 'categories', label: 'التصنيفات', icon: '🏷️', fields: ['name', 'icon', 'doorId', 'order', 'active'], cols: ['name', 'doorId', 'icon', 'order', 'active'] },
+  { id: 'products', label: 'المنتجات', icon: '📦', fields: ['name', 'price', 'oldPrice', 'unit', 'deliveryTime', 'storeName', 'storeId', 'doorId', 'categoryId', 'subCategoryId', 'badge', 'rating', 'image', 'icon', 'desc', 'order', 'active'], cols: ['name', 'price', 'oldPrice', 'unit', 'categoryId', 'order', 'active'] },
+  { id: 'categories', label: 'التصنيفات', icon: '🏷️', fields: ['name', 'icon', 'image', 'doorId', 'order', 'active'], cols: ['name', 'doorId', 'image', 'order', 'active'] },
+  { id: 'subCategories', label: 'الأقسام الفرعية', icon: '🧱', fields: ['name', 'icon', 'image', 'categoryId', 'order', 'active'], cols: ['name', 'categoryId', 'icon', 'order', 'active'] },
   { id: 'doors', label: 'أبواب السوق', icon: '🚪', fields: ['name', 'alias', 'title', 'tagline', 'desc', 'cta', 'icon', 'color', 'order', 'active'], cols: ['name', 'alias', 'icon', 'color', 'order', 'active'] },
   { id: 'stores', label: 'المتاجر والمطاعم', icon: '🏪', fields: ['name', 'desc', 'category', 'icon', 'logo', 'phone', 'doorId', 'order', 'active'], cols: ['name', 'category', 'doorId', 'order', 'active'] },
-  { id: 'banners', label: 'البنرات والسلايدر', icon: '🖼️', fields: ['title', 'subtitle', 'cta', 'link', 'code', 'order', 'active'], cols: ['title', 'code', 'link', 'order', 'active'] },
-  { id: 'offers', label: 'العروض والخصومات', icon: '🎁', fields: ['title', 'code', 'percent', 'minTotal', 'order', 'active'], cols: ['title', 'code', 'percent', 'active'] },
+  { id: 'banners', label: 'البنرات والسلايدر', icon: '🖼️', fields: ['title', 'subtitle', 'cta', 'link', 'code', 'image', 'icon', 'order', 'active'], cols: ['title', 'code', 'link', 'order', 'active'] },
+  { id: 'offers', label: 'العروض والخصومات', icon: '🎁', fields: ['title', 'subtitle', 'code', 'badge', 'percent', 'minTotal', 'image', 'price', 'oldPrice', 'link', 'order', 'active'], cols: ['title', 'code', 'percent', 'active'] },
   { id: 'navItems', label: 'شريط التنقل السفلي', icon: '📱', fields: ['label', 'icon', 'path', 'order', 'active'], cols: ['label', 'path', 'icon', 'order', 'active'] },
   { id: 'homeSections', label: 'أقسام الصفحة الرئيسية', icon: '🧩', fields: ['title', 'order', 'active'], cols: ['title', 'order', 'active'] },
   { id: 'features', label: 'المزايا', icon: '⭐', fields: ['num', 'title', 'desc', 'icon', 'order', 'active'], cols: ['title', 'icon', 'order', 'active'] },
@@ -169,7 +170,7 @@ async function saveEdit(e) {
     if (k === 'active') { out.active = fd.get('active') === 'on'; continue; }
     let v = fd.get(k);
     if (v === null || v === '') continue;
-    if (['order', 'price', 'rating', 'percent', 'minTotal', 'num', 'stock', 'freeDeliveryThreshold', 'deliveryFee'].includes(k) && !isNaN(Number(v))) v = Number(v);
+    if (['order', 'price', 'rating', 'percent', 'minTotal', 'num', 'stock', 'oldPrice', 'freeDeliveryThreshold', 'deliveryFee'].includes(k) && !isNaN(Number(v))) v = Number(v);
     out[k] = v;
   }
   out.id = id; out.updatedAt = serverTimestamp();

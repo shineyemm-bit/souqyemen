@@ -6,7 +6,7 @@
    "tagline": "سوقك اليمني، أقرب إلى يومك",
    "heroTitle": "كل ما تبحث عنه في سوق واحد",
    "heroSubtitle": "وجهتك الأولى لاكتشاف أفضل المنتجات والمتاجر المحلية، مع تجربة تسوق متكاملة ومنتجات ثقة أصلية، وتوصيل سريع ومباشر إلى باب بيتك.",
-   "searchPlaceholder": "ابحث عن منتجك أو متجرك...",
+   "searchPlaceholder": "ابحث عن منتج ...",
    "currency": "ر.ي",
    "supportHours": "من 9 صباحاً إلى 10 مساءً",
    "supportEmail": "",
@@ -35,40 +35,40 @@
  "doors": {
   "mall": {
    "id": "mall",
-   "name": "المول",
-   "alias": "",
+   "name": "مول",
+   "alias": "هايبرد",
+   "color": "#F2631C",
+   "icon": "cart",
    "title": "الوجهة الكبرى",
    "tagline": "المتاجر والمنتجات المتنوعة",
    "desc": "وجهتك لاكتشاف آلاف المتاجر والمنتجات في تجربة تسوق راقية ومتكاملة.",
    "cta": "استكشف المول",
-   "icon": "mall",
-   "color": "#0f766e",
    "order": 1,
    "active": true
   },
-  "zaad": {
-   "id": "zaad",
-   "name": "زاد",
+  "haibr": {
+   "id": "haibr",
+   "name": "هايبر",
    "alias": "هايبرد",
+   "color": "#2B8FE0",
+   "icon": "basket",
    "title": "طازج ويومي",
    "tagline": "المقاضي والمؤونة اليومية",
    "desc": "احتياجاتك اليومية ومقاضي البيت في طريقها إليك بعناية تامة.",
    "cta": "تسوّق المقاضي",
-   "icon": "basket",
-   "color": "#15803d",
    "order": 2,
    "active": true
   },
-  "restaurants": {
-   "id": "restaurants",
-   "name": "المطاعم",
-   "alias": "",
+  "mazaq": {
+   "id": "mazaq",
+   "name": "مذاق",
+   "alias": "المطاعم",
+   "color": "#16A34A",
+   "icon": "restaurant",
    "title": "تصل ساخنة",
    "tagline": "أطباقك المفضلة وتجارب التذوق",
    "desc": "وجبتك المفضلة وتجارب التذوق الشهية، أقرب مما تتخيل.",
    "cta": "اطلب وجبتك",
-   "icon": "restaurant",
-   "color": "#b45309",
    "order": 3,
    "active": true
   },
@@ -76,12 +76,12 @@
    "id": "world",
    "name": "عالمي",
    "alias": "",
+   "color": "#7C3AED",
+   "icon": "globe",
    "title": "خيارات عالمية",
    "tagline": "منتجات وعلامات تجارية عالمية",
    "desc": "اكتشف منتجات متنوعة من الأسواق العالمية واجعل خياراتك أوسع.",
    "cta": "اكتشف عالمي",
-   "icon": "globe",
-   "color": "#1d4ed8",
    "order": 4,
    "active": true
   },
@@ -89,12 +89,12 @@
    "id": "dawli",
    "name": "دولي",
    "alias": "",
+   "color": "#0E7490",
+   "icon": "plane",
    "title": "شحن عالمي",
    "tagline": "الشحن والطلبات عبر الحدود",
    "desc": "طلباتك من كبرى الأسواق العالمية تصل مباشرة إلى باب بيتك.",
    "cta": "اكتشف الدولي",
-   "icon": "plane",
-   "color": "#7c3aed",
    "order": 5,
    "active": true
   },
@@ -102,87 +102,105 @@
    "id": "marsoul",
    "name": "رياح",
    "alias": "مرسول",
+   "color": "#BE123C",
+   "icon": "truck",
    "title": "توصيل خاص",
    "tagline": "إرسال الطرود والهدايا",
    "desc": "عندك هدية أو غرض تبي توصله؟ خلّها مرسول بين يديك وبأمان تام.",
    "cta": "أرسل طردك",
-   "icon": "box",
-   "color": "#be123c",
    "order": 6,
    "active": true
   }
  },
  "categories": {
-  "drinks": {
-   "id": "drinks",
-   "name": "المشروبات",
-   "icon": "basket",
-   "doorId": "zaad",
+  "sweets": {
+   "id": "sweets",
+   "name": "التسالي والحلويات",
+   "icon": "sparkle",
+   "image": "https://sspark.genspark.ai/i/DHZyVtAgU6XdobGL?width=800",
+   "doorId": "haibr",
    "order": 1,
    "active": true
   },
-  "restaurants": {
-   "id": "restaurants",
-   "name": "المطاعم",
-   "icon": "restaurant",
-   "doorId": "restaurants",
+  "drinks": {
+   "id": "drinks",
+   "name": "المشروبات",
+   "icon": "coffee",
+   "image": null,
+   "doorId": "haibr",
    "order": 2,
+   "active": true
+  },
+  "fresh": {
+   "id": "fresh",
+   "name": "المنتجات الطازجة",
+   "icon": "basket",
+   "image": "https://sspark.genspark.ai/i/0vgEimtQC0ubmXsG?width=800",
+   "doorId": "haibr",
+   "order": 3,
+   "active": true
+  },
+  "bakery": {
+   "id": "bakery",
+   "name": "المخبوزات",
+   "icon": "bakery",
+   "image": null,
+   "doorId": "haibr",
+   "order": 4,
    "active": true
   },
   "electronics": {
    "id": "electronics",
    "name": "الإلكترونيات",
    "icon": "chip",
-   "doorId": "mall",
-   "order": 3,
-   "active": true
-  },
-  "devices": {
-   "id": "devices",
-   "name": "أجهزة",
-   "icon": "device",
-   "doorId": "mall",
-   "order": 4,
-   "active": true
-  },
-  "fashion": {
-   "id": "fashion",
-   "name": "الأزياء",
-   "icon": "shirt",
+   "image": "https://sspark.genspark.ai/i/Ge66n8kpoGfuW3Rf?width=800",
    "doorId": "mall",
    "order": 5,
    "active": true
   },
-  "perfume": {
-   "id": "perfume",
-   "name": "العطور",
-   "icon": "spray",
+  "home": {
+   "id": "home",
+   "name": "المنزل",
+   "icon": "home",
+   "image": "https://sspark.genspark.ai/i/TmLZvrTR9bOiDqFV?width=800",
    "doorId": "mall",
    "order": 6,
    "active": true
   },
-  "home": {
-   "id": "home",
-   "name": "منزل",
-   "icon": "home",
+  "fashion": {
+   "id": "fashion",
+   "name": "الأزياء والملابس",
+   "icon": "shirt",
+   "image": "https://sspark.genspark.ai/i/Ac2mhUw3tqd6OeEn?width=800",
    "doorId": "mall",
    "order": 7,
    "active": true
   },
-  "care": {
-   "id": "care",
-   "name": "عناية",
-   "icon": "heart",
-   "doorId": "zaad",
+  "beauty": {
+   "id": "beauty",
+   "name": "العناية والجمال",
+   "icon": "spray",
+   "image": "https://sspark.genspark.ai/i/jlgk3rUUWThuRy11?width=800",
+   "doorId": "mall",
    "order": 8,
+   "active": true
+  },
+  "restaurants": {
+   "id": "restaurants",
+   "name": "المطاعم",
+   "icon": "restaurant",
+   "image": null,
+   "doorId": "mazaq",
+   "order": 9,
    "active": true
   },
   "pharmacy": {
    "id": "pharmacy",
    "name": "دواء",
    "icon": "pill",
-   "doorId": "zaad",
-   "order": 9,
+   "image": null,
+   "doorId": "haibr",
+   "order": 10,
    "active": true
   }
  },
@@ -192,16 +210,21 @@
    "name": "قهوة مختصة",
    "desc": "Yemeni specialty coffee. Verified verbatim description from the official site: قهوة يمنية أصلية بنكهة غنية ورائحة تأسر الحواس، من أجود المحاصيل المحلية.",
    "icon": "coffee",
-   "price": null,
+   "price": 68,
    "categoryId": "drinks",
-   "doorId": "zaad",
+   "doorId": "haibr",
    "badge": "منتج مميز",
    "rating": null,
    "image": "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=900&q=85",
    "order": 1,
    "active": true,
    "storeId": null,
-   "stock": null
+   "stock": null,
+   "subCategoryId": "juices",
+   "unit": "حبة",
+   "deliveryTime": "30-60 دقيقة",
+   "storeName": "سليمان ماركت",
+   "oldPrice": 85
   },
   "colombian-coffee": {
    "id": "colombian-coffee",
@@ -210,14 +233,19 @@
    "icon": "coffee",
    "price": 68,
    "categoryId": "drinks",
-   "doorId": "zaad",
+   "doorId": "haibr",
    "badge": "الأكثر طلباً",
    "rating": 4.9,
    "image": "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=900&q=85",
    "order": 2,
    "active": true,
    "storeId": null,
-   "stock": null
+   "stock": null,
+   "subCategoryId": "juices",
+   "unit": "حبة",
+   "deliveryTime": "30-60 دقيقة",
+   "storeName": "سليمان ماركت",
+   "oldPrice": null
   },
   "classic-burger": {
    "id": "classic-burger",
@@ -226,14 +254,19 @@
    "icon": "burger",
    "price": null,
    "categoryId": "restaurants",
-   "doorId": "restaurants",
+   "doorId": "mazaq",
    "badge": null,
    "rating": null,
    "image": "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=900&q=85",
    "order": 3,
    "active": true,
    "storeId": null,
-   "stock": null
+   "stock": null,
+   "subCategoryId": "fastfood",
+   "unit": "وجبة",
+   "deliveryTime": "25-45 دقيقة",
+   "storeName": "مطعم مذاق",
+   "oldPrice": null
   },
   "wireless-headphones": {
    "id": "wireless-headphones",
@@ -249,7 +282,12 @@
    "order": 4,
    "active": true,
    "storeId": null,
-   "stock": null
+   "stock": null,
+   "subCategoryId": "audio",
+   "unit": "حبة",
+   "deliveryTime": "60-120 دقيقة",
+   "storeName": "متجر سليمان",
+   "oldPrice": null
   },
   "pro-headphones": {
    "id": "pro-headphones",
@@ -265,7 +303,12 @@
    "order": 5,
    "active": true,
    "storeId": null,
-   "stock": null
+   "stock": null,
+   "subCategoryId": "audio",
+   "unit": "حبة",
+   "deliveryTime": "60-120 دقيقة",
+   "storeName": "متجر سليمان",
+   "oldPrice": 340
   },
   "luxury-perfume": {
    "id": "luxury-perfume",
@@ -273,7 +316,7 @@
    "desc": null,
    "icon": "perfume",
    "price": null,
-   "categoryId": "perfume",
+   "categoryId": "beauty",
    "doorId": "mall",
    "badge": null,
    "rating": null,
@@ -281,7 +324,12 @@
    "order": 6,
    "active": true,
    "storeId": null,
-   "stock": null
+   "stock": null,
+   "subCategoryId": "perfume",
+   "unit": "حبة",
+   "deliveryTime": "60-120 دقيقة",
+   "storeName": "متجر سليمان",
+   "oldPrice": null
   },
   "sport-shoe": {
    "id": "sport-shoe",
@@ -297,7 +345,12 @@
    "order": 7,
    "active": true,
    "storeId": null,
-   "stock": null
+   "stock": null,
+   "subCategoryId": "shoes",
+   "unit": "حبة",
+   "deliveryTime": "60-120 دقيقة",
+   "storeName": "متجر سليمان",
+   "oldPrice": 300
   },
   "sneakers": {
    "id": "sneakers",
@@ -313,7 +366,12 @@
    "order": 8,
    "active": true,
    "storeId": null,
-   "stock": null
+   "stock": null,
+   "subCategoryId": "shoes",
+   "unit": "حبة",
+   "deliveryTime": "60-120 دقيقة",
+   "storeName": "متجر سليمان",
+   "oldPrice": 300
   },
   "smart-watch": {
    "id": "smart-watch",
@@ -321,7 +379,7 @@
    "desc": null,
    "icon": "watch",
    "price": 320,
-   "categoryId": "devices",
+   "categoryId": "electronics",
    "doorId": "mall",
    "badge": null,
    "rating": null,
@@ -329,7 +387,12 @@
    "order": 9,
    "active": true,
    "storeId": null,
-   "stock": null
+   "stock": null,
+   "subCategoryId": "mobile",
+   "unit": "حبة",
+   "deliveryTime": "60-120 دقيقة",
+   "storeName": "متجر سليمان",
+   "oldPrice": 400
   },
   "dallah": {
    "id": "dallah",
@@ -345,7 +408,12 @@
    "order": 10,
    "active": true,
    "storeId": null,
-   "stock": null
+   "stock": null,
+   "subCategoryId": "kitchen",
+   "unit": "حبة",
+   "deliveryTime": "60-120 دقيقة",
+   "storeName": "متجر سليمان",
+   "oldPrice": 220
   },
   "saffron": {
    "id": "saffron",
@@ -353,54 +421,62 @@
    "desc": null,
    "icon": "saffron",
    "price": 60,
-   "categoryId": "home",
-   "doorId": "mall",
+   "categoryId": "sweets",
+   "doorId": "haibr",
    "badge": null,
    "rating": null,
    "image": null,
    "order": 11,
    "active": true,
    "storeId": null,
-   "stock": null
+   "stock": null,
+   "subCategoryId": "nuts",
+   "unit": "حبة",
+   "deliveryTime": "30-60 دقيقة",
+   "storeName": "سليمان ماركت",
+   "oldPrice": null
   }
  },
  "banners": {
   "b1": {
    "id": "b1",
-   "title": "خصم 20% على أول طلب",
-   "subtitle": "استخدم كود FIRST20 عند إتمام الطلب",
-   "code": "FIRST20",
+   "title": "التوصيل مجاني\nلفترة محدودة",
+   "subtitle": "على جميع الطلبات داخل المدينة",
    "cta": "تسوّق الآن",
-   "link": "/offers",
+   "link": "/categories",
+   "icon": "truck",
    "gradient": [
-    "#0f766e",
-    "#065f46"
+    "#F2631C",
+    "#FF9138"
    ],
    "order": 1,
    "active": true
   },
   "b2": {
    "id": "b2",
-   "title": "قهوة يمنية أصلية",
-   "subtitle": "من أجود المحاصيل المحلية — توصيل سريع حتى بابك",
-   "cta": "تصفّح المشروبات",
-   "link": "/category/drinks",
+   "title": "خصم 20% على أول طلب",
+   "subtitle": "استخدم كود FIRST20",
+   "code": "FIRST20",
+   "cta": "تسوّق الآن",
+   "link": "/offers",
+   "icon": "tag",
    "gradient": [
-    "#7c2d12",
-    "#b45309"
+    "#2B8FE0",
+    "#5AC8FA"
    ],
    "order": 2,
    "active": true
   },
   "b3": {
    "id": "b3",
-   "title": "ستة أبواب… تجربة واحدة",
-   "subtitle": "المول • زاد • المطاعم • عالمي • دولي • رياح",
-   "cta": "اكتشف الأبواب",
-   "link": "/doors",
+   "title": "قهوة يمنية أصلية",
+   "subtitle": "من أجود المحاصيل المحلية",
+   "cta": "تصفّح",
+   "link": "/category/drinks",
+   "icon": "coffee",
    "gradient": [
-    "#1e3a8a",
-    "#3730a3"
+    "#7C2D12",
+    "#B45309"
    ],
    "order": 3,
    "active": true
@@ -410,11 +486,14 @@
   "first20": {
    "id": "first20",
    "title": "خصم 20% على أول طلب",
+   "subtitle": "استخدم كود FIRST20 عند إتمام الطلب",
    "code": "FIRST20",
+   "badge": "عرض",
    "percent": 20,
-   "active": true,
    "minTotal": 0,
-   "order": 1
+   "link": "/offers",
+   "order": 1,
+   "active": true
   }
  },
  "navItems": {
@@ -426,28 +505,36 @@
    "order": 1,
    "active": true
   },
-  "stores": {
-   "id": "stores",
-   "label": "المتاجر",
-   "icon": "store",
-   "path": "/stores",
+  "categories": {
+   "id": "categories",
+   "label": "الفئات",
+   "icon": "grid",
+   "path": "/categories",
    "order": 2,
+   "active": true
+  },
+  "cart": {
+   "id": "cart",
+   "label": "السلة",
+   "icon": "cart",
+   "path": "/cart",
+   "order": 3,
+   "active": true
+  },
+  "trend": {
+   "id": "trend",
+   "label": "ترند",
+   "icon": "bolt",
+   "path": "/trend",
+   "order": 4,
    "active": true
   },
   "orders": {
    "id": "orders",
-   "label": "الطلبات",
+   "label": "طلباتي",
    "icon": "receipt",
    "path": "/orders",
-   "order": 3,
-   "active": true
-  },
-  "favorites": {
-   "id": "favorites",
-   "label": "المفضلة",
-   "icon": "heart",
-   "path": "/favorites",
-   "order": 4,
+   "order": 5,
    "active": true
   },
   "account": {
@@ -455,7 +542,7 @@
    "label": "حسابي",
    "icon": "user",
    "path": "/account",
-   "order": 5,
+   "order": 6,
    "active": true
   }
  },
@@ -669,52 +756,196 @@
    "order": 1,
    "active": true
   },
-  "doors": {
-   "id": "doors",
-   "title": "أبواب السوق",
+  "categories": {
+   "id": "categories",
+   "title": "الأقسام",
    "order": 2,
    "active": true
   },
-  "categories": {
-   "id": "categories",
-   "title": "التصنيفات",
+  "offers": {
+   "id": "offers",
+   "title": "عروض التوفير",
    "order": 3,
-   "active": true
-  },
-  "featured": {
-   "id": "featured",
-   "title": "الأكثر طلباً",
-   "order": 4,
    "active": true
   },
   "products": {
    "id": "products",
-   "title": "من سليمان",
-   "order": 5,
+   "title": "الأكثر طلباً",
+   "order": 4,
    "active": true
   },
   "stores": {
    "id": "stores",
-   "title": "متاجر موثوقة",
-   "order": 6,
-   "active": true
-  },
-  "features": {
-   "id": "features",
-   "title": "لماذا سوقنا اليمني؟",
-   "order": 7,
-   "active": true
-  },
-  "steps": {
-   "id": "steps",
-   "title": "كيف تعمل المنصة؟",
-   "order": 8,
+   "title": "متاجر قريبة",
+   "order": 5,
    "active": true
   },
   "faq": {
    "id": "faq",
    "title": "الأسئلة الشائعة",
+   "order": 6,
+   "active": true
+  }
+ },
+ "subCategories": {
+  "chewing-gum": {
+   "id": "chewing-gum",
+   "name": "العلكة والحلوى",
+   "icon": "sparkle",
+   "categoryId": "sweets",
+   "order": 1,
+   "active": true
+  },
+  "nuts": {
+   "id": "nuts",
+   "name": "الزبيب والفواكه المجففة والمكسرات",
+   "icon": "basket",
+   "categoryId": "sweets",
+   "order": 2,
+   "active": true
+  },
+  "chips": {
+   "id": "chips",
+   "name": "الجعة والمكسرات",
+   "icon": "sparkle",
+   "categoryId": "sweets",
+   "order": 3,
+   "active": true
+  },
+  "cakes": {
+   "id": "cakes",
+   "name": "الكيك",
+   "icon": "bakery",
+   "categoryId": "bakery",
+   "order": 4,
+   "active": true
+  },
+  "cereal-bars": {
+   "id": "cereal-bars",
+   "name": "ألواح الحبوب والبروتين",
+   "icon": "box",
+   "categoryId": "sweets",
+   "order": 5,
+   "active": true
+  },
+  "juices": {
+   "id": "juices",
+   "name": "عصائر ومشروبات",
+   "icon": "coffee",
+   "categoryId": "drinks",
+   "order": 6,
+   "active": true
+  },
+  "water": {
+   "id": "water",
+   "name": "مياه",
+   "icon": "coffee",
+   "categoryId": "drinks",
+   "order": 7,
+   "active": true
+  },
+  "mobile": {
+   "id": "mobile",
+   "name": "جوالات",
+   "icon": "device",
+   "categoryId": "electronics",
+   "order": 8,
+   "active": true
+  },
+  "computers": {
+   "id": "computers",
+   "name": "لابتوب وحاسوب",
+   "icon": "chip",
+   "categoryId": "electronics",
    "order": 9,
+   "active": true
+  },
+  "audio": {
+   "id": "audio",
+   "name": "سماعات وصوتيات",
+   "icon": "headphones",
+   "categoryId": "electronics",
+   "order": 10,
+   "active": true
+  },
+  "kitchen": {
+   "id": "kitchen",
+   "name": "المطبخ والمنزل",
+   "icon": "home",
+   "categoryId": "home",
+   "order": 11,
+   "active": true
+  },
+  "lamps": {
+   "id": "lamps",
+   "name": "إضاءة وديكور",
+   "icon": "home",
+   "categoryId": "home",
+   "order": 12,
+   "active": true
+  },
+  "mens": {
+   "id": "mens",
+   "name": "ملابس رجالية",
+   "icon": "shirt",
+   "categoryId": "fashion",
+   "order": 13,
+   "active": true
+  },
+  "womens": {
+   "id": "womens",
+   "name": "ملابس نسائية",
+   "icon": "shirt",
+   "categoryId": "fashion",
+   "order": 14,
+   "active": true
+  },
+  "shoes": {
+   "id": "shoes",
+   "name": "أحذية",
+   "icon": "shoe",
+   "categoryId": "fashion",
+   "order": 15,
+   "active": true
+  },
+  "makeup": {
+   "id": "makeup",
+   "name": "مكياج",
+   "icon": "spray",
+   "categoryId": "beauty",
+   "order": 16,
+   "active": true
+  },
+  "perfume": {
+   "id": "perfume",
+   "name": "عطور",
+   "icon": "perfume",
+   "categoryId": "beauty",
+   "order": 17,
+   "active": true
+  },
+  "skincare": {
+   "id": "skincare",
+   "name": "عناية بالبشرة",
+   "icon": "heart",
+   "categoryId": "beauty",
+   "order": 18,
+   "active": true
+  },
+  "fastfood": {
+   "id": "fastfood",
+   "name": "وجبات سريعة",
+   "icon": "burger",
+   "categoryId": "restaurants",
+   "order": 19,
+   "active": true
+  },
+  "coffee-shop": {
+   "id": "coffee-shop",
+   "name": "قهوة ومشروبات",
+   "icon": "coffee",
+   "categoryId": "restaurants",
+   "order": 20,
    "active": true
   }
  }
