@@ -36,7 +36,9 @@ const COLLECTIONS = [
   { id: 'faqs', label: 'الأسئلة الشائعة', icon: '❓', fields: ['q', 'a', 'order', 'active'], cols: ['q', 'order', 'active'] },
   { id: 'pages', label: 'الصفحات', icon: '📄', fields: ['title', 'body', 'order', 'active'], cols: ['title', 'order', 'active'] },
   { id: 'orders', label: 'الطلبات', icon: '🧾', fields: null, cols: ['name', 'phone', 'city', 'total', 'status'] },
-  { id: 'users', label: 'المستخدمون', icon: '👥', fields: null, cols: ['name', 'email', 'role'] }
+  { id: 'users', label: 'المستخدمون', icon: '👥', fields: null, cols: ['name', 'email', 'role'] },
+  { id: 'applications', label: 'طلبات الانضمام', icon: '📨', fields: null, cols: ['type', 'name', 'phone', 'storeName', 'status'] },
+  { id: 'notifications', label: 'الإشعارات', icon: '🔔', fields: ['title', 'body', 'type', 'userId', 'link', 'read', 'active'], cols: ['title', 'body', 'userId', 'type'] }
 ];
 const STATUS = [
   ['pending', 'قيد المراجعة'], ['confirmed', 'تم التأكيد'], ['preparing', 'قيد التجهيز'],
@@ -112,6 +114,7 @@ function renderContent(c) {
   const box = el('content');
   if (state.col === 'settings') return renderSettings(box);
   if (state.col === 'orders') return renderOrders(box);
+  if (state.col === 'applications') return renderApplications(box);
   const rows = state.docs.filter((d) => (typeof d.order === 'number' && typeof state.edit?.order === 'number' ? true : true));
   box.innerHTML = `<div class="chead">
       <div><h2>${c.icon} ${esc(c.label)}</h2><span class="muted">${state.docs.length} عنصر</span></div>
@@ -222,6 +225,35 @@ function renderOrders(box) {
   }));
 }
 
+/* ---------------- applications ---------------- */
+function renderApplications(box) {
+  const AP = [['pending', 'قيد المراجعة'], ['approved', 'تمت الموافقة'], ['rejected', 'مرفوض']];
+  box.innerHTML = `<div class="chead"><div><h2>📨 طلبات الانضمام</h2><span class="muted">${state.docs.length} طلب — تصل من صفحات «فتح متجر» و«انضم كمندوب»</span></div></div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>#</th><th>النوع</th><th>الاسم</th><th>المتجر</th><th>الجوال</th><th>المدينة</th><th>البريد</th><th>ملاحظات</th><th>الحالة</th></tr></thead>
+      <tbody>${state.docs.map((a) => `<tr data-app="${esc(a._id)}">
+        <td class="id">${esc(a._id.slice(-6).toUpperCase())}</td>
+        <td>${a.type === 'courier' ? 'مندوب توصيل' : 'فتح متجر'}</td>
+        <td>${esc(a.name || '')}</td><td>${esc(a.storeName || '—')}</td><td>${esc(a.phone || '')}</td>
+        <td>${esc(a.city || '')}</td><td>${esc(a.userEmail || '')}</td><td>${esc(a.notes || '')}</td>
+        <td><select class="apsel">${AP.map((x) => `<option value="${x[0]}" ${a.status === x[0] ? 'selected' : ''}>${x[1]}</option>`).join('')}</select></td>
+      </tr>`).join('') || `<tr><td colspan="9" class="muted center">لا توجد طلبات انضمام</td></tr>`}</tbody>
+    </table></div>`;
+  box.querySelectorAll('.apsel').forEach((s) => s.addEventListener('change', async () => {
+    const id = s.closest('tr').dataset.app;
+    try {
+      await updateDoc(doc(db, 'applications', id), { status: s.value, updatedAt: serverTimestamp() });
+      await addDoc(collection(db, 'notifications'), {
+        userId: s.value === 'approved' ? (state.docs.find((d) => d._id === id)?.userId || 'admin') : 'admin',
+        title: s.value === 'approved' ? 'تمت الموافقة على طلبك ✓' : 'تم رفض طلبك',
+        body: s.value === 'approved' ? 'سنتواصل معك لتفعيل حسابك.' : 'يمكنك إعادة التقديم لاحقاً.',
+        type: 'application', read: false, createdAt: serverTimestamp()
+      });
+      toast('تم تحديث حالة الطلب');
+    } catch (x) { toast('فشل التحديث: ' + x.message); }
+  }));
+}
+
 /* ---------------- data ---------------- */
 async function loadCol() {
   const c = COLLECTIONS.find((x) => x.id === state.col);
@@ -230,12 +262,13 @@ async function loadCol() {
     const s = await getDocs(collection(db, state.col));
     state.docs = s.docs.map((d) => ({ ...d.data(), _id: d.id }));
     if (state.col === 'settings') state.docs.sort((a, b) => (a._id === 'main' ? -1 : 1));
-    else if (!['orders', 'users'].includes(state.col)) state.docs.sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
-    else if (state.col === 'orders') state.docs.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+    else if (!['orders', 'users', 'applications', 'notifications'].includes(state.col)) state.docs.sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
+    else if (['orders', 'applications', 'notifications'].includes(state.col)) state.docs.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
   } catch (x) { state.docs = []; toast('تعذر التحميل: ' + x.message); }
   shell();
   if (state.col === 'settings') renderSettings(el('content'));
   else if (state.col === 'orders') renderOrders(el('content'));
+  else if (state.col === 'applications') renderApplications(el('content'));
   else renderContent(COLLECTIONS.find((x) => x.id === state.col));
 }
 

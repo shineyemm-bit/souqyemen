@@ -38,6 +38,26 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // طلبات الانضمام (فتح متجر / مندوب توصيل): ينشئها المستخدم، تديرها الإدارة
+    match /applications/{appId} {
+      allow create: if isSignedIn()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.status == 'pending';
+      allow read: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow update, delete: if isAdmin();
+    }
+
+    // الإشعارات: المستخدم يقرأ إشعاراته وإشعارات العامة، والإدارة تدير الكل
+    match /notifications/{notifId} {
+      allow create: if isSignedIn()
+        && request.resource.data.userId in [request.auth.uid, 'admin', 'all'];
+      allow read: if isAdmin()
+        || (isSignedIn() && resource.data.userId in [request.auth.uid, 'all']);
+      allow update: if isAdmin()
+        || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow delete: if isAdmin();
+    }
+
     // Admin registry (created only by the Admin SDK / seed script)
     match /admins/{uid} {
       allow read: if isSignedIn() && request.auth.uid == uid;

@@ -1,6 +1,6 @@
 import { icon } from './icons.js';
 import { APK_ICONS } from './apkicons.js';
-import { state, list, all, find, settings, esc, money, discount, cartCount } from './core.js';
+import { state, list, all, find, settings, esc, money, discount, cartCount, unreadCount } from './core.js';
 
 const APK = '/apk';
 
@@ -47,15 +47,21 @@ export function homeHeader() {
       <small class="hcity">${esc(state.city || 'صنعاء')}</small>
     </div>
     <a class="hlogo" href="/" data-link>${logo(44)}</a>
-    <button class="iconbtn" data-action="notif" aria-label="الإشعارات">${icon('bell', 22)}<i class="dot"></i></button>
+    <a class="iconbtn" href="/notifications" data-link aria-label="الإشعارات">${icon('bell', 22)}${unreadCount() ? `<i class="nb">${unreadCount()}</i>` : ''}</a>
   </header>`;
 }
 
+const CITIES = ['صنعاء', 'عدن', 'تعز', 'الحديدة', 'إب', 'المكلا', 'مأرب', 'ذمار', 'صعدة', 'حجة'];
+const ZONES = ['الكل', 'حي الأصبحي', 'شارع حدة', 'حي السنينة', 'شفق', 'معين', 'التحرير', 'الروضة'];
+
 export function locRow() {
   return `<div class="locrow">
-    <button class="pillloc" data-action="loc">${icon('pin', 16)}<b>${esc(state.city || 'أخرى')}</b>${icon('chev', 14)}</button>
+    <button class="pillloc" data-action="loc">${icon('pin', 16)}<b>${esc(state.city || 'اختر المدينة')}</b>${icon('chev', 14)}</button>
     <button class="pillloc sm" data-action="zone"><b>${esc(state.zone || 'الكل')}</b>${icon('chev', 14)}</button>
-  </div>`;
+  </div>
+  ${state.cityOpen ? `<div class="pickbar">${CITIES.map((c) => `<button class="chip ${state.city === c ? 'on' : ''}" data-action="citypick" data-id="${esc(c)}">${esc(c)}</button>`).join('')}
+    <button class="chip" data-action="citypick" data-id="">كل المدن</button></div>` : ''}
+  ${state.zoneOpen ? `<div class="pickbar">${ZONES.map((z) => `<button class="chip ${state.zone === z ? 'on' : ''}" data-action="zonepick" data-id="${esc(z)}">${esc(z)}</button>`).join('')}</div>` : ''}`;
 }
 
 export function pageHeader(title, back = true) {

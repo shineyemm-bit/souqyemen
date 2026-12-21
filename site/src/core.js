@@ -27,8 +27,9 @@ export function parseRoute() {
 
 export const state = {
   data: {}, cart: load('sy_cart', []), fav: load('sy_fav', []),
-  user: null, isAdmin: false, orders: [], route: parseRoute(), ready: false,
-  drawer: false, doorId: load('sy_door', ''), tab: 'products'
+  user: null, isAdmin: false, orders: [], notifs: [], apps: [],
+  address: null, city: load('sy_city', '') || '', zone: load('sy_zone', ''),
+  route: parseRoute(), ready: false, drawer: false, doorId: load('sy_door', ''), tab: 'products'
 };
 
 export function navigate(p) {
@@ -59,7 +60,7 @@ export function toast(msg) {
   let el = document.getElementById('toast');
   if (!el) { el = document.createElement('div'); el.id = 'toast'; document.body.appendChild(el); }
   el.textContent = msg; el.classList.add('show');
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
 }
 
 /* ---------- cart & favourites ---------- */
@@ -79,9 +80,17 @@ export function setQty(id, qty) {
   if (!line.qty) state.cart = state.cart.filter((i) => i.id !== id);
   save('sy_cart', state.cart); rerender();
 }
-export function toggleFav(id) {
-  state.fav = state.fav.includes(id) ? state.fav.filter((x) => x !== id) : [...state.fav, id];
-  save('sy_fav', state.fav); rerender();
+export async function toggleFav(id) {
+  const was = state.fav.includes(id);
+  state.fav = was ? state.fav.filter((x) => x !== id) : [...state.fav, id];
+  save('sy_fav', state.fav);
+  toast(was ? 'أُزيل من المفضلة' : 'أُضيف إلى المفضلة ♥');
+  // مزامنة المفضلة مع حساب المستخدم في Firestore
+  if (state.user) {
+    try { await setDoc(doc(db, 'users', state.user.uid), { favorites: state.fav, updatedAt: serverTimestamp() }, { merge: true }); }
+    catch (e) { console.warn('fav sync', e.message); }
+  }
+  rerender();
 }
 
 /* ---------- data ---------- */
@@ -123,6 +132,53 @@ export async function checkAdmin(u) {
   try { const s = await getDoc(doc(db, 'admins', u.uid)); state.isAdmin = s.exists(); }
   catch { state.isAdmin = false; }
 }
+export async function loadProfile() {
+  if (!state.user) { state.address = null; return; }
+  try {
+    const s = await getDoc(doc(db, 'users', state.user.uid));
+    if (s.exists()) {
+      const d = s.data();
+      state.address = d.address ? d : null;
+      if (Array.isArray(d.favorites) && d.favorites.length) {
+        state.fav = [...new Set([...state.fav, ...d.favorites])];
+        save('sy_fav', state.fav);
+      }
+      if (d.city) state.city = d.city;
+    }
+  } catch (e) { console.warn('profile', e.message); }
+}
+
+/* ---------- notifications ---------- */
+export async function loadNotifs() {
+  if (!state.user) { state.notifs = []; return; }
+  try {
+    const s = await getDocs(query(collection(db, 'notifications'), where('userId', 'in', [state.user.uid, 'all'])));
+    state.notifs = s.docs.map((x) => ({ ...x.data(), _id: x.id }))
+      .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+  } catch (e) { console.warn('notifs', e.message); state.notifs = []; }
+}
+export const unreadCount = () => (state.notifs || []).filter((n) => !n.read).length;
+export async function addNotif(data) {
+  try { await addDoc(collection(db, 'notifications'), { ...data, read: false, createdAt: serverTimestamp() }); }
+  catch (e) { console.warn('notif add', e.message); }
+}
+export async function markRead(id) {
+  const n = state.notifs.find((x) => x._id === id);
+  if (n) n.read = true;
+  if (n && n.userId !== 'all') {
+    try { await updateDoc(doc(db, 'notifications', id), { read: true }); } catch {}
+  }
+  rerender();
+}
+export async function markAllRead() {
+  const mine = (state.notifs || []).filter((n) => !n.read);
+  mine.forEach((n) => { n.read = true; });
+  await Promise.all(mine.filter((n) => n.userId !== 'all').map((n) =>
+    updateDoc(doc(db, 'notifications', n._id), { read: true }).catch(() => {})));
+  rerender();
+}
+
+/* ---------- orders ---------- */
 export async function submitOrder(form) {
   const fd = new FormData(form);
   const items = state.cart.map((l) => {
@@ -144,6 +200,42 @@ export async function cancelOrder(id) {
   await loadOrders();
 }
 export async function saveAddress(uid, data) {
-  await setDoc(doc(db, 'users', uid), { ...data, updatedAt: serverTimestamp() }, { merge: true });
+  await setDoc(doc(db, 'users', uid), { ...data, address: data, updatedAt: serverTimestamp() }, { merge: true });
+  state.address = data;
 }
+
+/* ---------- applications: فتح متجر / مندوب توصيل ---------- */
+export async function submitApplication(type, form) {
+  const fd = new FormData(form);
+  const data = Object.fromEntries(fd.entries());
+  delete data.type;
+  const ref = await addDoc(collection(db, 'applications'), {
+    ...data, type, status: 'pending',
+    userId: state.user.uid, userEmail: state.user.email || '', userName: state.user.displayName || '',
+    createdAt: serverTimestamp()
+  });
+  const isStore = type === 'store';
+  await addNotif({
+    userId: state.user.uid, type: 'application',
+    title: isStore ? 'تم استلام طلب فتح المتجر' : 'تم استلام طلب الانضمام كمندوب',
+    body: 'فريقنا سيراجع الطلب ويتواصل معك على رقم التواصل قريباً.',
+    link: type === 'store' ? '/join/store' : '/join/courier'
+  });
+  await addNotif({
+    userId: 'admin', type: 'application',
+    title: isStore ? 'طلب فتح متجر جديد' : 'طلب انضمام مندوب جديد',
+    body: `${data.name || ''} — ${data.storeName || data.phone || ''}`,
+    link: 'applications'
+  });
+  return ref.id;
+}
+export async function loadApplications() {
+  if (!state.user) { state.apps = []; return; }
+  try {
+    const s = await getDocs(query(collection(db, 'applications'), where('userId', '==', state.user.uid)));
+    state.apps = s.docs.map((x) => ({ ...x.data(), _id: x.id }))
+      .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+  } catch { state.apps = []; }
+}
+
 export { onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, updateProfile };

@@ -251,11 +251,11 @@ export function pageAccount() {
       </div>
     </div>
     <div class="acctbody">
-      ${rows([{ href: '/cart', icon: 'cart', t: 'سلاتي', tone: 'pink' }, { href: '/orders', icon: 'receipt', t: 'طلباتي', tone: 'orange' }, { href: '/p/help', icon: 'chat', t: 'المنتدى', tone: 'blue' }])}
+      ${rows([{ href: '/cart', icon: 'cart', t: 'سلاتي', tone: 'pink' }, { href: '/orders', icon: 'receipt', t: 'طلباتي', tone: 'orange' }, { href: '/notifications', icon: 'bell', t: 'الإشعارات', tone: 'blue' }])}
       <h4>المعلومات الأساسية</h4>
       ${rows([{ href: '/address', icon: 'pin', t: 'عنواني', tone: 'orange' }, { href: '/settings', icon: 'settings', t: 'إعدادات', tone: 'violet' }])}
       <h4>الأرباح</h4>
-      ${rows([{ href: '/p/help', icon: 'users', t: 'انضم كمندوب توصيل', tone: 'green' }, { href: '/p/help', icon: 'store', t: 'فتح متجر', tone: 'amber' }])}
+      ${rows([{ href: '/join/courier', icon: 'users', t: 'انضم كمندوب توصيل', tone: 'green' }, { href: '/join/store', icon: 'store', t: 'فتح متجر', tone: 'amber' }])}
       <h4>المزيد</h4>
       ${rows([{ href: '/favorites', icon: 'heart', t: 'المفضلة', tone: 'pink' }, { href: '/offers', icon: 'tag', t: 'العروض', tone: 'orange' }, { href: '/p/about', icon: 'info', t: 'من نحن', tone: 'blue' }, { href: '/p/privacy', icon: 'shield', t: 'سياسة الخصوصية', tone: 'green' }])}
       ${state.isAdmin ? `<a class="adminlink" href="https://souqyemen-admin.web.app" target="_blank" rel="noopener">${icon('settings', 18)} لوحة الإدارة</a>` : ''}

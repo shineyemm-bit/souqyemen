@@ -1,8 +1,9 @@
 import {
   state, parseRoute, navigate, rerender, loadData, loadOrders, checkAdmin, toast,
-  addToCart, setQty, toggleFav, submitOrder, cancelOrder, loadOrders as reloadOrders,
-  saveAddress, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword,
-  signOut, updateProfile, settings, esc
+  addToCart, setQty, toggleFav, submitOrder, cancelOrder,
+  saveAddress, submitApplication, loadNotifs, loadProfile, loadApplications, markRead,
+  markAllRead, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword,
+  signOut, updateProfile, settings, esc, save
 } from './core.js';
 import { bottomNav, drawer, fabs, emptyState } from './ui.js';
 import { pageHome } from './home.js';
@@ -11,6 +12,7 @@ import {
   pageCart, pageCheckout, pageOrders, pageOrder, pageFavorites, pageOffers, pageTrend, pageAccount,
   pageAddress, pageSettings, pageAuth, pageContent, backHome
 } from './pages.js';
+import { pageJoin, pageNotifications } from './extras.js';
 
 /* ---------- routing ---------- */
 function body() {
@@ -37,18 +39,17 @@ function body() {
     case 'settings': return pageSettings();
     case 'login': return pageAuth('login');
     case 'signup': return pageAuth('signup');
+    case 'join': return pageJoin(seg[1]);
+    case 'notifications': return pageNotifications();
     case 'p': return pageContent(seg[1]);
     default: return emptyState('الصفحة غير موجودة') + backHome();
   }
 }
 
 function accentForRoute() {
-  const { seg } = state.route;
-  let door = null;
-  if (seg[0] === 'door') door = state.doorId;
-  else if (state.doorId) door = state.doorId;
+  let door = state.doorId || null;
   const d = (state.data.doors || []).find((x) => x.id === door);
-  document.documentElement.style.setProperty('--accent', (d && d.color) || '#F2631C');
+  document.documentElement.style.setProperty('--accent', (d && d.color) || '#F37021');
   document.documentElement.style.setProperty('--accent-2', (d && d.color) || '#FF9138');
 }
 
@@ -57,7 +58,7 @@ function render() {
   const root = document.getElementById('app');
   if (!state.ready) return;
   accentForRoute();
-  root.innerHTML = `<div class="phone" data-door="${esc(state.doorId||'')}">${body()}${bottomNav()}${fabs()}${state.drawer ? drawer() : ''}</div>`;
+  root.innerHTML = `<div class="phone" data-door="${esc(state.doorId || '')}">${body()}${bottomNav()}${fabs()}${state.drawer ? drawer() : ''}</div>`;
   initSlider();
   const s = settings();
   document.title = `${s.siteName || 'سوقنا اليمني'} — ${s.tagline || 'سوقك اليمني'}`;
@@ -79,29 +80,45 @@ function initSlider() {
 /* ---------- events ---------- */
 document.addEventListener('click', async (e) => {
   const link = e.target.closest('a[data-link]');
-  if (link) { e.preventDefault(); const h = link.getAttribute('href'); state.drawer = false; navigate(h); return; }
-  const t = e.target.closest('[data-action]'); if (!t) return;
-  const a = t.dataset.action;
+  const act = e.target.closest('[data-action]');
+  if (link) {
+    e.preventDefault();
+    const h = link.getAttribute('href');
+    if (act && act.dataset.action === 'read-notif' && act.dataset.id) markRead(act.dataset.id);
+    state.drawer = false; navigate(h); return;
+  }
+  if (!act) return;
+  const a = act.dataset.action;
   switch (a) {
-    case 'add': addToCart(t.dataset.id); break;
-    case 'fav': toggleFav(t.dataset.id); break;
-    case 'qty': setQty(t.dataset.id, Number(t.dataset.q)); break;
-    case 'door': state.doorId = t.dataset.id; try { localStorage.setItem('sy_door', state.doorId); } catch {}
+    case 'add': addToCart(act.dataset.id); break;
+    case 'fav': toggleFav(act.dataset.id); break;
+    case 'qty': setQty(act.dataset.id, Number(act.dataset.q)); break;
+    case 'door': state.doorId = act.dataset.id; save('sy_door', state.doorId);
       if (state.route.path !== '/') navigate('/'); else rerender(); break;
-    case 'cat': state.catId = t.dataset.id; rerender(); break;
-    case 'tab': state.tab = t.dataset.tab; rerender(); break;
+    case 'cat': state.catId = act.dataset.id; rerender(); break;
+    case 'tab': state.tab = act.dataset.tab; rerender(); break;
     case 'drawer': state.drawer = true; render(); break;
     case 'close-drawer': state.drawer = false; render(); break;
     case 'back': history.back(); break;
     case 'checkout': navigate(state.user ? '/checkout' : '/login'); break;
-    case 'logout': await signOut(auth()); toast('تم تسجيل الخروج'); navigate('/'); break;
-    case 'cancel-order': try { await cancelOrder(t.dataset.id); toast('تم إلغاء الطلب'); rerender(); } catch (x) { toast('تعذّر الإلغاء'); } break;
-    case 'notif': toast('لا توجد إشعارات جديدة'); break;
-    case 'loc': case 'zone': case 'cam': toast('قريباً — هذه الخدمة قيد التجهيز'); break;
+    case 'logout': await signOut(window.__auth); toast('تم تسجيل الخروج'); navigate('/'); break;
+    case 'cancel-order': try { await cancelOrder(act.dataset.id); toast('تم إلغاء الطلب'); rerender(); } catch (x) { toast('تعذّر الإلغاء'); } break;
+    case 'mark-all-read': await markAllRead(); toast('تم تحديد الكل كمقروء'); break;
     case 'offers': navigate('/offers'); break;
+    case 'citypick': {
+      const v = act.dataset.id;
+      if (v) { state.city = v; save('sy_city', v); } else { state.city = ''; state.zone = ''; save('sy_zone', ''); }
+      state.cityOpen = false; state.zoneOpen = false; rerender(); break;
+    }
+    case 'zonepick': {
+      state.zone = state.zone === act.dataset.id ? '' : act.dataset.id;
+      save('sy_zone', state.zone); state.zoneOpen = false; rerender(); break;
+    }
+    case 'loc': state.cityOpen = !state.cityOpen; state.zoneOpen = false; rerender(); break;
+    case 'zone': state.zoneOpen = !state.zoneOpen; state.cityOpen = false; rerender(); break;
   }
 });
-function auth() { return window.__auth; }
+const auth = () => window.__auth;
 
 document.addEventListener('submit', async (e) => {
   const f = e.target.closest('[data-form]'); if (!f) return;
@@ -131,14 +148,23 @@ document.addEventListener('submit', async (e) => {
       if (!state.user) return navigate('/login');
       const data = Object.fromEntries(fd.entries());
       await saveAddress(state.user.uid, data);
-      state.address = data; toast('تم حفظ العنوان ✓');
+      toast('تم حفظ العنوان ✓');
+    } else if (kind === 'join') {
+      if (!state.user) return navigate('/login');
+      const type = String(fd.get('type') || 'store');
+      await submitApplication(type, f);
+      await loadNotifs();
+      await loadApplications();
+      toast('تم إرسال الطلب إلى الإدارة ✓');
+      rerender();
     }
   } catch (err) {
     const map = {
       'auth/invalid-credential': 'بيانات الدخول غير صحيحة', 'auth/user-not-found': 'المستخدم غير موجود',
       'auth/wrong-password': 'كلمة المرور خاطئة', 'auth/email-already-in-use': 'البريد مستخدم مسبقاً',
       'auth/weak-password': 'كلمة المرور يجب أن تكون 6 أحرف على الأقل',
-      'auth/network-request-failed': 'تعذر الاتصال بالشبكة', 'auth/invalid-email': 'بريد إلكتروني غير صالح'
+      'auth/network-request-failed': 'تعذر الاتصال بالشبكة', 'auth/invalid-email': 'بريد إلكتروني غير صالح',
+      'permission-denied': 'تعذّر الحفظ: الصلاحيات غير كافية'
     };
     toast(map[err.code] || ('تعذّر الإتمام: ' + err.message));
   }
@@ -154,21 +180,17 @@ window.addEventListener('error', (e) => {
 });
 
 (async function boot() {
-  const root = document.getElementById('app');
   const core = await import('./core.js');
   window.__auth = core.auth;
-  // 1) رسم فوري من آخر نسخة محفوظة (إن وجدت) بدون انتظار الشبكة
   let early = core.hydrate();
   if (!early) { try { early = await core.loadStatic(); } catch {} }
   if (early) { state.ready = true; state.route = parseRoute(); try { render(); } catch (e) { console.warn(e); } }
-  // 2) الاستماع لحالة الدخول
   onAuthStateChanged(core.auth, async (u) => {
     state.user = u;
     await checkAdmin(u);
-    await loadOrders();
+    await Promise.all([loadOrders(), loadNotifs(), loadProfile(), loadApplications()]);
     if (state.ready) render();
   });
-  // 3) تحميل أحدث البيانات ثم إعادة الرسم
   checkAdmin(core.auth.currentUser || null);
   try { await loadData(); } catch (e) { console.warn(e); }
   state.ready = true;
