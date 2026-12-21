@@ -3,7 +3,7 @@ import {
   addToCart, setQty, toggleFav, submitOrder, cancelOrder,
   saveAddress, submitApplication, loadNotifs, loadProfile, loadApplications, markRead,
   markAllRead, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword,
-  signOut, updateProfile, settings, esc, save
+  signOut, updateProfile, settings, esc, save, deleteProduct, saveProduct, saveStore, all
 } from './core.js';
 import { bottomNav, drawer, fabs, emptyState } from './ui.js';
 import { pageHome } from './home.js';
@@ -13,6 +13,7 @@ import {
   pageAddress, pageSettings, pageAuth, pageContent, backHome
 } from './pages.js';
 import { pageJoin, pageNotifications } from './extras.js';
+import { pageMerchant, pageMerchantProduct, pageMerchantStore, compressImage } from './merchant.js';
 
 /* ---------- routing ---------- */
 function body() {
@@ -41,14 +42,18 @@ function body() {
     case 'signup': return pageAuth('signup');
     case 'join': return pageJoin(seg[1]);
     case 'notifications': return pageNotifications();
+    case 'merchant':
+      if (seg[1] === 'new') return pageMerchantProduct('');
+      if (seg[1] === 'edit') return pageMerchantProduct(seg[2]);
+      if (seg[1] === 'store') return pageMerchantStore();
+      return pageMerchant();
     case 'p': return pageContent(seg[1]);
     default: return emptyState('الصفحة غير موجودة') + backHome();
   }
 }
 
 function accentForRoute() {
-  let door = state.doorId || null;
-  const d = (state.data.doors || []).find((x) => x.id === door);
+  const d = (state.data.doors || []).find((x) => x.id === (state.doorId || ''));
   document.documentElement.style.setProperty('--accent', (d && d.color) || '#F37021');
   document.documentElement.style.setProperty('--accent-2', (d && d.color) || '#FF9138');
 }
@@ -59,7 +64,7 @@ function render() {
   if (!state.ready) return;
   accentForRoute();
   root.innerHTML = `<div class="phone" data-door="${esc(state.doorId || '')}">${body()}${bottomNav()}${fabs()}${state.drawer ? drawer() : ''}</div>`;
-  initSlider();
+  initSlider(); initMarquee(); initGallery();
   const s = settings();
   document.title = `${s.siteName || 'سوقنا اليمني'} — ${s.tagline || 'سوقك اليمني'}`;
   document.body.classList.toggle('no-scroll', state.drawer);
@@ -77,34 +82,74 @@ function initSlider() {
   start();
 }
 
+/* شريط المنتجات المتحرك تلقائياً (حركة انسيابية مستمرة بلا نهاية) */
+function initMarquee() {
+  document.querySelectorAll('[data-marq]').forEach((el) => {
+    let paused = false;
+    el.addEventListener('pointerenter', () => { paused = true; });
+    el.addEventListener('pointerleave', () => { paused = false; });
+    el.addEventListener('touchstart', () => { paused = true; }, { passive: true });
+    el.addEventListener('touchend', () => { setTimeout(() => { paused = false; }, 2500); }, { passive: true });
+    let dir = -1, last = 0, stuck = 0;
+    if (!el.dataset.animated) el.dataset.animated = '1';
+    clearInterval(el._t);
+    el._t = setInterval(() => {
+      if (paused || !document.body.contains(el)) return;
+      const half = el.scrollWidth / 2;
+      if (half < el.clientWidth + 20) return;
+      // لفّه عند منتصف المسار للحصول على حركة لا نهائية
+      if (el.scrollLeft <= -half) el.scrollLeft += half;
+      else if (el.scrollLeft >= half) el.scrollLeft -= half;
+      const before = el.scrollLeft;
+      el.scrollLeft = before + dir * 1;
+      if (el.scrollLeft === before) {
+        if (++stuck > 6) { dir = -dir; stuck = 0; }
+      } else stuck = 0;
+    }, 28);
+  });
+}
+
+function initGallery() {
+  const tr = document.getElementById('pdtrack'); if (!tr) return;
+  const dots = [...document.querySelectorAll('#pddots i')];
+  tr.addEventListener('scroll', () => {
+    const k = Math.round(Math.abs(tr.scrollLeft) / Math.max(1, tr.clientWidth));
+    dots.forEach((d, i) => d.classList.toggle('on', i === k));
+  }, { passive: true });
+}
+
 /* ---------- events ---------- */
-document.addEventListener('click', async (e) => {
-  const link = e.target.closest('a[data-link]');
-  const act = e.target.closest('[data-action]');
-  if (link) {
-    e.preventDefault();
-    const h = link.getAttribute('href');
-    if (act && act.dataset.action === 'read-notif' && act.dataset.id) markRead(act.dataset.id);
-    state.drawer = false; navigate(h); return;
-  }
-  if (!act) return;
-  const a = act.dataset.action;
+async function handleAction(a, act, e) {
   switch (a) {
     case 'add': addToCart(act.dataset.id); break;
     case 'fav': toggleFav(act.dataset.id); break;
     case 'qty': setQty(act.dataset.id, Number(act.dataset.q)); break;
     case 'door': state.doorId = act.dataset.id; save('sy_door', state.doorId);
       if (state.route.path !== '/') navigate('/'); else rerender(); break;
-    case 'cat': state.catId = act.dataset.id; rerender(); break;
+    case 'cat': state.catId = act.dataset.id; state.tab = 'products'; rerender(); break;
     case 'tab': state.tab = act.dataset.tab; rerender(); break;
+    case 'sort': state.sort = act.dataset.sort; rerender(); break;
     case 'drawer': state.drawer = true; render(); break;
     case 'close-drawer': state.drawer = false; render(); break;
     case 'back': history.back(); break;
     case 'checkout': navigate(state.user ? '/checkout' : '/login'); break;
     case 'logout': await signOut(window.__auth); toast('تم تسجيل الخروج'); navigate('/'); break;
-    case 'cancel-order': try { await cancelOrder(act.dataset.id); toast('تم إلغاء الطلب'); rerender(); } catch (x) { toast('تعذّر الإلغاء'); } break;
+    case 'cancel-order': try { await cancelOrder(act.dataset.id); toast('تم إلغاء الطلب'); rerender(); } catch { toast('تعذّر الإلغاء'); } break;
     case 'mark-all-read': await markAllRead(); toast('تم تحديد الكل كمقروء'); break;
     case 'offers': navigate('/offers'); break;
+    case 'ipdel': {
+      const wrap = act.closest('[data-picker]'); const hidden = wrap.querySelector('input[type=hidden]');
+      let imgs = []; try { imgs = JSON.parse(hidden.value || '[]'); } catch {}
+      imgs.splice(Number(act.dataset.ipdel), 1);
+      hidden.value = JSON.stringify(imgs);
+      act.closest('.ipitem').remove(); break;
+    }
+    case 'mp-del': {
+      if (!confirm('حذف هذا المنتج نهائياً؟')) return;
+      try { await deleteProduct(act.dataset.id); toast('تم حذف المنتج'); await loadData(); rerender(); }
+      catch (x) { toast('تعذّر الحذف: ' + (x.code || x.message)); }
+      break;
+    }
     case 'citypick': {
       const v = act.dataset.id;
       if (v) { state.city = v; save('sy_city', v); } else { state.city = ''; state.zone = ''; save('sy_zone', ''); }
@@ -117,7 +162,40 @@ document.addEventListener('click', async (e) => {
     case 'loc': state.cityOpen = !state.cityOpen; state.zoneOpen = false; rerender(); break;
     case 'zone': state.zoneOpen = !state.zoneOpen; state.cityOpen = false; rerender(); break;
   }
+}
+
+document.addEventListener('click', async (e) => {
+  const link = e.target.closest('a[data-link]');
+  const act = e.target.closest('[data-action]');
+  if (link) {
+    e.preventDefault();
+    if (act && act.dataset.action === 'read-notif' && act.dataset.id) markRead(act.dataset.id);
+    state.drawer = false; navigate(link.getAttribute('href')); return;
+  }
+  if (!act) return;
+  await handleAction(act.dataset.action, act, e);
 });
+
+document.addEventListener('change', async (e) => {
+  const inp = e.target.closest('[data-ipinput]'); if (!inp) return;
+  const wrap = inp.closest('[data-picker]');
+  const grid = wrap.querySelector('[data-ipgrid]'), hidden = wrap.querySelector('input[type=hidden]');
+  const add = grid.querySelector('.ipadd');
+  let imgs = []; try { imgs = JSON.parse(hidden.value || '[]'); } catch {}
+  for (const f of inp.files) {
+    try { imgs.push(await compressImage(f, 900, 0.72)); toast('تم ضبط الصورة ✓'); }
+    catch (err) { toast('تعذّر معالجة الملف: ' + f.name); }
+  }
+  hidden.value = JSON.stringify(imgs);
+  grid.querySelectorAll('.ipitem').forEach((n) => n.remove());
+  imgs.forEach((src, i) => {
+    const sp = document.createElement('span'); sp.className = 'ipitem';
+    sp.innerHTML = `<img src="${src}" alt=""/><button type="button" data-action="ipdel" data-ipdel="${i}" aria-label="حذف">×</button>`;
+    grid.insertBefore(sp, add);
+  });
+  inp.value = '';
+});
+
 const auth = () => window.__auth;
 
 document.addEventListener('submit', async (e) => {
@@ -128,8 +206,10 @@ document.addEventListener('submit', async (e) => {
   try {
     if (kind === 'search') {
       const q = String(fd.get('q') || '').trim();
-      if (q) { state.recent = [q, ...(state.recent || []).filter((x) => x !== q)].slice(0, 8);
-        try { localStorage.setItem('sy_recent', JSON.stringify(state.recent)); } catch {} }
+      if (q) {
+        state.recent = [q, ...(state.recent || []).filter((x) => x !== q)].slice(0, 8);
+        try { localStorage.setItem('sy_recent', JSON.stringify(state.recent)); } catch {}
+      }
       navigate(`/search?q=${encodeURIComponent(q)}`);
     } else if (kind === 'login' || kind === 'signup') {
       if (kind === 'login') await signInWithEmailAndPassword(auth(), String(fd.get('email')), String(fd.get('password')));
@@ -146,17 +226,48 @@ document.addEventListener('submit', async (e) => {
       navigate(`/order/${id}`);
     } else if (kind === 'address') {
       if (!state.user) return navigate('/login');
-      const data = Object.fromEntries(fd.entries());
-      await saveAddress(state.user.uid, data);
+      await saveAddress(state.user.uid, Object.fromEntries(fd.entries()));
       toast('تم حفظ العنوان ✓');
     } else if (kind === 'join') {
       if (!state.user) return navigate('/login');
-      const type = String(fd.get('type') || 'store');
-      await submitApplication(type, f);
-      await loadNotifs();
-      await loadApplications();
+      await submitApplication(String(fd.get('type') || 'store'), f);
+      await Promise.all([loadNotifs(), loadApplications()]);
       toast('تم إرسال الطلب إلى الإدارة ✓');
       rerender();
+    } else if (kind === 'product') {
+      if (!state.user) return navigate('/login');
+      let images = []; try { images = JSON.parse(fd.get('images') || '[]'); } catch {}
+      const data = {
+        name: String(fd.get('name') || '').trim(),
+        price: fd.get('price') === '' ? null : Number(fd.get('price')),
+        oldPrice: fd.get('oldPrice') === '' ? null : Number(fd.get('oldPrice')),
+        unit: String(fd.get('unit') || 'حبة'),
+        stock: fd.get('stock') === '' ? null : Number(fd.get('stock')),
+        categoryId: String(fd.get('categoryId') || ''),
+        subCategoryId: String(fd.get('subCategoryId') || ''),
+        deliveryTime: String(fd.get('deliveryTime') || '30-60 دقيقة'),
+        desc: String(fd.get('desc') || ''),
+        active: fd.get('active') === 'on',
+        images, image: images[0] || '',
+        storeId: f.dataset.store,
+        storeName: (state.data.stores || []).find((s) => s.id === f.dataset.store)?.name || ''
+      };
+      if (!data.name || data.price === null) return toast('الاسم والسعر مطلوبان');
+      await saveProduct(f.dataset.store, f.dataset.id || '', data);
+      toast(f.dataset.id ? 'تم حفظ التعديلات ✓' : 'تم نشر المنتج ✓');
+      await loadData();
+      navigate('/merchant');
+    } else if (kind === 'store') {
+      if (!state.user) return navigate('/login');
+      let logo = []; try { logo = JSON.parse(fd.get('logo') || '[]'); } catch {}
+      await saveStore(f.dataset.store, {
+        name: String(fd.get('name') || '').trim(),
+        desc: String(fd.get('desc') || ''), doorId: String(fd.get('doorId') || ''),
+        phone: String(fd.get('phone') || ''), deliveryTime: String(fd.get('deliveryTime') || '30-60 دقيقة'),
+        logo: logo[0] || ''
+      });
+      toast('تم حفظ بيانات المتجر ✓');
+      await loadData(); navigate('/merchant');
     }
   } catch (err) {
     const map = {
@@ -189,6 +300,7 @@ window.addEventListener('error', (e) => {
     state.user = u;
     await checkAdmin(u);
     await Promise.all([loadOrders(), loadNotifs(), loadProfile(), loadApplications()]);
+    try { await loadData(); } catch (e) {}
     if (state.ready) render();
   });
   checkAdmin(core.auth.currentUser || null);

@@ -25,7 +25,7 @@ const COLLECTIONS = [
   { id: 'categories', label: 'التصنيفات', icon: '🏷️', fields: ['name', 'icon', 'image', 'doorId', 'tint', 'order', 'active'], cols: ['name', 'doorId', 'image', 'order', 'active'] },
   { id: 'subCategories', label: 'الأقسام الفرعية', icon: '🧱', fields: ['name', 'icon', 'image', 'categoryId', 'order', 'active'], cols: ['name', 'categoryId', 'icon', 'order', 'active'] },
   { id: 'doors', label: 'أبواب السوق', icon: '🚪', fields: ['name', 'alias', 'title', 'tagline', 'desc', 'cta', 'icon', 'color', 'order', 'active'], cols: ['name', 'alias', 'icon', 'color', 'order', 'active'] },
-  { id: 'stores', label: 'المتاجر والمطاعم', icon: '🏪', fields: ['name', 'desc', 'category', 'icon', 'logo', 'phone', 'doorId', 'rating', 'deliveryTime', 'order', 'active'], cols: ['name', 'category', 'doorId', 'order', 'active'] },
+  { id: 'stores', label: 'المتاجر والمطاعم', icon: '🏪', fields: ['name', 'desc', 'category', 'icon', 'logo', 'phone', 'doorId', 'rating', 'deliveryTime', 'order', 'active'], cols: ['name', 'category', 'doorId', 'ownerId', 'order', 'active'] },
   { id: 'banners', label: 'البنرات والسلايدر', icon: '🖼️', fields: ['title', 'subtitle', 'cta', 'link', 'code', 'image', 'icon', 'featured', 'order', 'active'], cols: ['title', 'code', 'link', 'order', 'active'] },
   { id: 'offers', label: 'العروض والخصومات', icon: '🎁', fields: ['title', 'subtitle', 'code', 'badge', 'percent', 'priceLabel', 'items', 'image', 'price', 'oldPrice', 'link', 'order', 'active'], cols: ['title', 'badge', 'percent', 'active'] },
   { id: 'navItems', label: 'شريط التنقل السفلي', icon: '📱', fields: ['label', 'icon', 'path', 'order', 'active'], cols: ['label', 'path', 'icon', 'order', 'active'] },
@@ -228,29 +228,64 @@ function renderOrders(box) {
 /* ---------------- applications ---------------- */
 function renderApplications(box) {
   const AP = [['pending', 'قيد المراجعة'], ['approved', 'تمت الموافقة'], ['rejected', 'مرفوض']];
-  box.innerHTML = `<div class="chead"><div><h2>📨 طلبات الانضمام</h2><span class="muted">${state.docs.length} طلب — تصل من صفحات «فتح متجر» و«انضم كمندوب»</span></div></div>
+  box.innerHTML = `<div class="chead"><div><h2>📨 طلبات الانضمام</h2><span class="muted">${state.docs.length} طلب — عند الموافقة على «فتح متجر» يُنشأ المتجر تلقائياً ويفتح له التاجر لوحة منتجاته</span></div></div>
     <div class="tablewrap"><table>
-      <thead><tr><th>#</th><th>النوع</th><th>الاسم</th><th>المتجر</th><th>الجوال</th><th>المدينة</th><th>البريد</th><th>ملاحظات</th><th>الحالة</th></tr></thead>
+      <thead><tr><th>#</th><th>النوع</th><th>الاسم</th><th>المتجر</th><th>الجوال</th><th>المدينة</th><th>الباب</th><th>ملاحظات</th><th>الحالة</th><th>إجراء</th></tr></thead>
       <tbody>${state.docs.map((a) => `<tr data-app="${esc(a._id)}">
         <td class="id">${esc(a._id.slice(-6).toUpperCase())}</td>
         <td>${a.type === 'courier' ? 'مندوب توصيل' : 'فتح متجر'}</td>
         <td>${esc(a.name || '')}</td><td>${esc(a.storeName || '—')}</td><td>${esc(a.phone || '')}</td>
-        <td>${esc(a.city || '')}</td><td>${esc(a.userEmail || '')}</td><td>${esc(a.notes || '')}</td>
-        <td><select class="apsel">${AP.map((x) => `<option value="${x[0]}" ${a.status === x[0] ? 'selected' : ''}>${x[1]}</option>`).join('')}</select></td>
-      </tr>`).join('') || `<tr><td colspan="9" class="muted center">لا توجد طلبات انضمام</td></tr>`}</tbody>
+        <td>${esc(a.city || '')}</td><td>${esc(a.category || '—')}</td><td>${esc(a.notes || '')}</td>
+        <td><span class="pill st ${a.status === 'approved' ? 'delivered' : a.status === 'rejected' ? 'cancelled' : 'pending'}">${esc((AP.find((x) => x[0] === a.status) || ['', a.status])[1])}</span></td>
+        <td class="acts">
+          ${a.status !== 'approved' ? `<button data-approve="${esc(a._id)}">موافقة</button>` : ''}
+          ${a.status !== 'rejected' ? `<button data-reject="${esc(a._id)}" class="danger">رفض</button>` : ''}
+        </td>
+      </tr>`).join('') || `<tr><td colspan="10" class="muted center">لا توجد طلبات انضمام</td></tr>`}</tbody>
     </table></div>`;
-  box.querySelectorAll('.apsel').forEach((s) => s.addEventListener('change', async () => {
-    const id = s.closest('tr').dataset.app;
-    try {
-      await updateDoc(doc(db, 'applications', id), { status: s.value, updatedAt: serverTimestamp() });
-      await addDoc(collection(db, 'notifications'), {
-        userId: s.value === 'approved' ? (state.docs.find((d) => d._id === id)?.userId || 'admin') : 'admin',
-        title: s.value === 'approved' ? 'تمت الموافقة على طلبك ✓' : 'تم رفض طلبك',
-        body: s.value === 'approved' ? 'سنتواصل معك لتفعيل حسابك.' : 'يمكنك إعادة التقديم لاحقاً.',
-        type: 'application', read: false, createdAt: serverTimestamp()
-      });
-      toast('تم تحديث حالة الطلب');
-    } catch (x) { toast('فشل التحديث: ' + x.message); }
+  const notify = (userId, title, body, link) => addDoc(collection(db, 'notifications'), { userId, title, body, link: link || '/notifications', type: 'application', read: false, createdAt: serverTimestamp() });
+
+  const approve = async (a) => {
+    const sid = a.storeOwnerId || '';
+    if (a.type !== 'courier') {
+      // إنشاء المتجر فعلياً بحساب التاجر
+      let doorId = '';
+      try {
+        const ds = await getDocs(collection(db, 'doors'));
+        const d = ds.docs.map((x) => ({ id: x.id, ...x.data() })).find((x) => x.name === a.category);
+        if (d) doorId = d.id;
+      } catch {}
+      const storeId = 'store-' + a.userId.slice(0, 8);
+      await setDoc(doc(db, 'stores', storeId), {
+        id: storeId, name: a.storeName || a.name || 'متجر جديد', desc: a.notes || '', category: a.category || '',
+        doorId, categoryIds: [], icon: 'store', rating: 5, deliveryTime: '30-60 دقيقة',
+        phone: a.phone || '', city: a.city || '', address: a.address || '',
+        ownerId: a.userId, ownerEmail: a.userEmail || '', status: 'active', order: 50, active: true, createdAt: serverTimestamp()
+      }, { merge: true });
+      await updateDoc(doc(db, 'applications', a._id), { status: 'approved', storeId, storeOwnerId: a.userId, decidedAt: serverTimestamp() });
+      await notify(a.userId, 'تمت الموافقة على طلبك ✓', `متجر «${a.storeName || ''}» جاهز — افتح لوحة التاجر لإضافة منتجاتك.`, '/merchant');
+      await notify('admin', 'تم قبول متجر: ' + (a.storeName || ''), 'أُنشئ المتجر وأصبح بإمكان التاجر إضافة المنتجات.', 'applications');
+    } else {
+      await updateDoc(doc(db, 'applications', a._id), { status: 'approved', decidedAt: serverTimestamp() });
+      await notify(a.userId, 'تم قبول انضمامك كمندوب ✓', 'سنتواصل معك لتفعيل حساب المندوب.', '/account');
+      await notify('admin', 'تم قبول مندوب: ' + (a.name || ''), '', 'applications');
+    }
+    toast('تمت الموافقة');
+  };
+  const reject = async (a) => {
+    await updateDoc(doc(db, 'applications', a._id), { status: 'rejected', decidedAt: serverTimestamp() });
+    await notify(a.userId, a.type === 'courier' ? 'رُفض طلب الانضمام كمندوب' : 'رُفض طلب فتح المتجر', 'يمكنك تعديل الطلب ومحاولة التقديم مرة أخرى.', '/join/store');
+    toast('تم الرفض');
+  };
+  box.querySelectorAll('[data-approve]').forEach((b) => b.addEventListener('click', async () => {
+    const a = state.docs.find((d) => d._id === b.dataset.approve);
+    b.disabled = true;
+    try { await approve(a); await loadCol(); } catch (x) { b.disabled = false; toast('فشل: ' + x.message); }
+  }));
+  box.querySelectorAll('[data-reject]').forEach((b) => b.addEventListener('click', async () => {
+    const a = state.docs.find((d) => d._id === b.dataset.reject);
+    b.disabled = true;
+    try { await reject(a); await loadCol(); } catch (x) { b.disabled = false; toast('فشل: ' + x.message); }
   }));
 }
 

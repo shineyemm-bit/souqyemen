@@ -86,48 +86,82 @@ export function pageProduct(id) {
   if (!p) return emptyState('المنتج غير موجود') + backHome();
   const door = find('doors', p.doorId);
   const d = discount(p);
+  const cat = find('categories', p.categoryId);
+  const sub = find('subCategories', p.subCategoryId);
+  const st = p.storeId ? find('stores', p.storeId) : null;
+  const storeName = st ? st.name : (p.storeName || '');
   const related = list('products').filter((x) => x.id !== p.id && (x.categoryId === p.categoryId || x.doorId === p.doorId)).slice(0, 8);
-  const st = p.storeName || (p.storeId ? (find('stores', p.storeId) || {}).name : '');
+  const imgs = (Array.isArray(p.images) && p.images.length ? p.images : (p.image ? [p.image] : []));
   return `${pageHeader('تفاصيل المنتج')}
   <div class="pdwrap">
-    <div class="pdmedia">
-      ${p.image ? `<img src="${esc(p.image)}" alt="${esc(p.name)}"/>` : `<span class="pico">${icon(p.icon || 'box', 84)}</span>`}
-      ${d ? `<span class="pct big"><b>${d}%</b></span>` : ''}
-      <button class="heart ${state.fav.includes(p.id) ? 'on' : ''}" data-action="fav" data-id="${p.id}" aria-label="المفضلة">${icon('heart', 18)}</button>
-      <span class="pdeliv float">${icon('truck', 13)}${esc(p.deliveryTime || '30-60 دقيقة')}</span>
+    <div class="pdgallery">
+      ${imgs.length ? `<div class="pdtrack" id="pdtrack">${imgs.map((src) => `<img src="${esc(src)}" alt="${esc(p.name)}" loading="lazy"/>`).join('')}</div>
+        ${imgs.length > 1 ? `<div class="pddots" id="pddots">${imgs.map((_, i) => `<i class="${i === 0 ? 'on' : ''}"></i>`).join('')}</div>` : ''}`
+        : `<div class="pdtrack" style="place-items:center;display:grid"><span class="pico">${icon(p.icon || 'box', 84)}</span></div>`}
+      <div class="pdtools">
+        <button class="heart ${state.fav.includes(p.id) ? 'on' : ''}" data-action="fav" data-id="${p.id}" aria-label="المفضلة">${icon('heart', 18)}</button>
+      </div>
+      ${d ? `<span class="pct big" style="position:absolute;top:10px;right:10px"><b>${d}%</b></span>` : ''}
     </div>
     <div class="pdinfo">
       <div class="prow1">
         ${p.unit ? `<span class="unit">${esc(p.unit)}</span>` : ''}
-        ${st ? `<span class="pstore">${mask('store_icon', 13)}<span>${esc(st)}</span></span>` : ''}
+        ${storeName ? `<a class="pstore" href="${st ? `/store/${st.id}` : '/stores'}" data-link>${mask('store_icon', 13)}<span>${esc(storeName)}</span></a>` : ''}
         ${door ? `<span class="pdood" style="--c:${esc(door.color || '#F37021')}">${esc(door.name)}</span>` : ''}
       </div>
       <h1>${esc(p.name)}</h1>
       <div class="pdmeta">
         ${p.rating ? `<span>${icon('star', 14)} ${esc(p.rating)}</span>` : ''}
+        <span>${icon('truck', 14)} ${esc(p.deliveryTime || '30-60 دقيقة')}</span>
         ${p.badge ? `<span class="badge">${esc(p.badge)}</span>` : ''}
+        ${p.stock != null ? `<span class="badge" style="background:#EAF7F0;color:#15803D">متوفر: ${esc(p.stock)}</span>` : ''}
       </div>
       <div class="pdprice">${p.price != null ? `<b>${money(p.price)}</b>` : `<b class="tbd">يُحدد لاحقاً</b>`}${p.oldPrice ? `<s>${money(p.oldPrice)}</s>` : ''}${d ? `<i>وفّر ${d}%</i>` : ''}</div>
-      ${p.desc ? `<p class="pddesc">${esc(p.desc)}</p>` : ''}
-      <button class="btn primary w100" data-action="add" data-id="${p.id}">${icon('cart', 19)} أضف إلى السلة</button>
-      <ul class="perks">${(settings().payments || []).map((x) => `<li>${icon('check', 15)}${esc(x)}</li>`).join('')}</ul>
     </div>
   </div>
-  ${related.length ? `<div class="bhead padtop"><h2>منتجات مشابهة</h2></div><div class="pgrid">${related.map(productCard).join('')}</div>` : ''}`;
+  ${p.desc ? `<section class="pdsection"><h3>وصف المنتج</h3><p class="pddesc">${esc(p.desc)}</p></section>` : ''}
+  <section class="pdsection"><h3>المواصفات</h3>
+    <div class="pdspecs">
+      <div>الوحدة<b>${esc(p.unit || 'حبة')}</b></div>
+      <div>مدة التوصيل<b>${esc(p.deliveryTime || '30-60 دقيقة')}</b></div>
+      <div>القسم<b>${esc(sub ? sub.name : (cat ? cat.name : '—'))}</b></div>
+      <div>الباب<b>${esc(door ? door.name : '—')}</b></div>
+      <div>المتجر<b>${esc(storeName || '—')}</b></div>
+      <div>الحالة<b>${p.active === false ? 'غير متوفر' : 'متوفر'}</b></div>
+    </div>
+  </section>
+  <section class="pdsection"><h3>طرق الدفع</h3><ul class="perks">${(settings().payments || []).map((x) => `<li>${icon('check', 15)}${esc(x)}</li>`).join('')}</ul></section>
+  <div class="pdbar">
+    <div class="pdprice">${p.price != null ? `<b>${money(p.price)}</b>` : `<b class="tbd">يُحدد لاحقاً</b>`}${p.oldPrice ? `<s>${money(p.oldPrice)}</s>` : ''}</div>
+    <button class="btn primary" data-action="add" data-id="${p.id}">${icon('cart', 19)} أضف إلى السلة</button>
+  </div>
+  ${related.length ? `<div class="bhead padtop" style="margin-top:14px"><h2>منتجات مشابهة</h2></div><div class="marq" data-marq>${related.concat(related.slice(0, 2)).map(productCard).join('')}</div>` : ''}`;
 }
 
-/* ================= البحث ================= */
+/* ================= البحث مع الفرز ================= */
+const SORTS = [['', 'الأفضل'], ['price-asc', 'الأرخص'], ['price-desc', 'الأغلى'], ['rating', 'الأعلى تقييماً'], ['discount', 'أعلى خصم']];
 export function pageSearch() {
   const q = (state.route.q || '').trim().toLowerCase();
-  const products = list('products').filter((p) => !q || (p.name || '').toLowerCase().includes(q) || (p.desc || '').toLowerCase().includes(q) || (p.storeName || '').toLowerCase().includes(q));
-  const stores = list('stores').filter((s) => q && (s.name || '').toLowerCase().includes(q));
+  let products = list('products').filter((p) => !q
+    || (p.name || '').toLowerCase().includes(q) || (p.desc || '').toLowerCase().includes(q)
+    || (p.storeName || '').toLowerCase().includes(q)
+    || (find('categories', p.categoryId)?.name || '').includes(q));
+  const stores = list('stores').filter((s) => q && ((s.name || '').toLowerCase().includes(q) || (s.desc || '').toLowerCase().includes(q)));
+  const sort = state.sort || '';
+  if (sort === 'price-asc') products = [...products].sort((a, b) => (Number(a.price) || 0) - (Number(b.price) || 0));
+  if (sort === 'price-desc') products = [...products].sort((a, b) => (Number(b.price) || 0) - (Number(a.price) || 0));
+  if (sort === 'rating') products = [...products].sort((a, b) => (Number(b.rating) || 0) - (Number(a.rating) || 0));
+  if (sort === 'discount') products = [...products].sort((a, b) => discount(b) - discount(a));
   const recent = (state.recent || []).slice(0, 6);
   return `${pageHeader('البحث')}
   <div class="pad">${searchBar('ابحث عن منتج أو متجر ...')}</div>
   ${!q && recent.length ? `<div class="bhead"><h2>عمليات البحث الأخيرة</h2></div><div class="chips">${recent.map((r) => `<a class="chip" href="/search?q=${encodeURIComponent(r)}" data-link>${esc(r)}</a>`).join('')}</div>` : ''}
+  ${!q ? `<div class="bhead padtop"><h2>تسوّق بالأقسام</h2></div>
+    <div class="catchips">${list('categories').map((c) => `<a class="catchip" href="/category/${c.id}" data-link>${c.image ? `<img src="${esc(c.image)}" alt="" loading="lazy"/>` : `<i>${icon(c.icon || 'tag', 18)}</i>`}<span>${esc(c.name)}</span></a>`).join('')}</div>` : ''}
   ${stores.length ? `<div class="bhead"><h2>المتاجر</h2></div><div class="scards">${stores.map(storeCard).join('')}</div>` : ''}
   <div class="bhead"><h2>${q ? `نتائج «${esc(state.route.q)}»` : 'كل المنتجات'}</h2><span class="muted">${products.length} منتج</span></div>
-  <div class="pgrid">${products.map(productCard).join('') || emptyState('لا توجد نتائج مطابقة')}</div>`;
+  <div class="catchips" style="padding-top:0">${SORTS.map(([k, l]) => `<button class="catchip ${sort === k ? 'on' : ''}" data-action="sort" data-sort="${k}"><span>${l}</span></button>`).join('')}</div>
+  <div class="pgrid">${products.map(productCard).join('') || emptyState(q ? 'لا توجد نتائج مطابقة' : 'لا توجد منتجات بعد')}</div>`;
 }
 
 /* ================= المتاجر ================= */
@@ -255,6 +289,7 @@ export function pageAccount() {
       <h4>المعلومات الأساسية</h4>
       ${rows([{ href: '/address', icon: 'pin', t: 'عنواني', tone: 'orange' }, { href: '/settings', icon: 'settings', t: 'إعدادات', tone: 'violet' }])}
       <h4>الأرباح</h4>
+      ${rows([{ href: '/merchant', icon: 'store', t: 'متجري (لوحة التاجر)', tone: 'amber' }])}
       ${rows([{ href: '/join/courier', icon: 'users', t: 'انضم كمندوب توصيل', tone: 'green' }, { href: '/join/store', icon: 'store', t: 'فتح متجر', tone: 'amber' }])}
       <h4>المزيد</h4>
       ${rows([{ href: '/favorites', icon: 'heart', t: 'المفضلة', tone: 'pink' }, { href: '/offers', icon: 'tag', t: 'العروض', tone: 'orange' }, { href: '/p/about', icon: 'info', t: 'من نحن', tone: 'blue' }, { href: '/p/privacy', icon: 'shield', t: 'سياسة الخصوصية', tone: 'green' }])}

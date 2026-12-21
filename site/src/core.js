@@ -3,7 +3,7 @@ import { firebaseConfig } from './firebase.js';
 import { initializeApp } from 'firebase/app';
 import {
   getFirestore, collection, getDocs, doc, getDoc, addDoc, updateDoc, setDoc,
-  query, where, serverTimestamp
+  query, where, serverTimestamp, deleteDoc
 } from 'firebase/firestore';
 import {
   getAuth, onAuthStateChanged, createUserWithEmailAndPassword,
@@ -237,5 +237,16 @@ export async function loadApplications() {
       .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
   } catch { state.apps = []; }
 }
+
+export async function saveProduct(storeId, id, data) {
+  const payload = { ...data, storeId, updatedAt: serverTimestamp() };
+  if (id) { await updateDoc(doc(db, 'products', id), payload); return id; }
+  payload.createdAt = serverTimestamp();
+  const ref = await addDoc(collection(db, 'products'), payload);
+  try { await setDoc(ref, { id: ref.id }, { merge: true }); } catch {}
+  return ref.id;
+}
+export async function deleteProduct(id) { await deleteDoc(doc(db, 'products', id)); }
+export async function saveStore(id, data) { await updateDoc(doc(db, 'stores', id), { ...data, updatedAt: serverTimestamp() }); }
 
 export { onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, updateProfile };

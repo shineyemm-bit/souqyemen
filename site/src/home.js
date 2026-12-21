@@ -1,21 +1,23 @@
 import { icon } from './icons.js';
-import { state, list, find, settings, esc, money } from './core.js';
+import { state, list, find, settings, esc, money, discount } from './core.js';
 import {
   homeHeader, locRow, searchBar, doorChips, productCard, categoryTile, offerCard, storeCard,
   emptyState, apkImg, apkSvg
 } from './ui.js';
 
-/* بانر «التوصيل مجاني لفترة محدودة» بأصول التطبيق */
+const GR = ['linear-gradient(120deg,#FF8A2B,#F2671B 60%,#E8560F)', 'linear-gradient(120deg,#2AA7E0,#1E7FC6)', 'linear-gradient(120deg,#7C5CFF,#5B3FD0)', 'linear-gradient(120deg,#16A34A,#0F7C39)'];
+
+/* سلايدر البنرات المتحرك تلقائياً */
 function heroBanner() {
   const banners = list('banners');
-  const b = banners.find((x) => x.featured) || banners[0];
-  if (!b) return '';
-  return `<a class="promo" href="${esc(b.link || '/offers')}" data-link>
-    <span class="promo-art">${apkImg('free_delivery', 92)}</span>
-    <span class="promo-txt"><b>${esc(b.title || 'التوصيل مجاني لفترة محدودة')}</b>
-      ${b.subtitle ? `<small>${esc(b.subtitle)}</small>` : ''}</span>
-    <span class="promo-hour">${apkImg('distanc', 0)}</span>
-  </a>`;
+  if (!banners.length) return '';
+  return `<div class="hslider" id="slider">
+    ${banners.map((b, i) => `<a class="slide ${i === 0 ? 'on' : ''}" href="${esc(b.link || '/offers')}" data-link style="background:${b.color || GR[i % GR.length]}">
+      <span class="promo-txt"><b>${esc(b.title || '')}</b>${b.subtitle ? `<small>${esc(b.subtitle)}</small>` : ''}${b.cta ? `<span class="cta">${esc(b.cta)}</span>` : ''}</span>
+      <span class="sart">${b.image ? `<img src="${esc(b.image)}" alt="" width="86" height="86" style="border-radius:18px;object-fit:cover"/>` : apkImg('free_delivery', 92)}</span>
+    </a>`).join('')}
+    <div class="dots">${banners.map((_, i) => `<button data-dot="${i}" class="${i === 0 ? 'on' : ''}" aria-label="شريحة ${i + 1}"></button>`).join('')}</div>
+  </div>`;
 }
 
 function categoryGrid() {
@@ -41,7 +43,20 @@ function flashRow() {
   if (!deals.length) return '';
   return `<section class="block">
     <div class="bhead"><h2>${apkImg('fire', 20)} تخفيضات حصرية</h2><a href="/offers" data-link>عرض الكل</a></div>
-    <div class="pgrid">${deals.slice(0, 4).map(productCard).join('')}</div>
+    <div class="marq" data-marq>${deals.slice(0, 8).map(productCard).join('')}</div>
+  </section>`;
+}
+
+/* شريط أفقي يتحرك تلقائياً بأسلوب انسيابي (يقترح المنتجات الجديدة أو الأعلى خصماً) */
+function autoStrip() {
+  const items = list('products').filter((p) => p.image && p.active !== false).slice(0, 10);
+  if (items.length < 4) return '';
+  const newest = [...items].sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+  const byDiscount = [...items].sort((a, b) => discount(b) - discount(a));
+  const best = byDiscount[0] && discount(byDiscount[0]) > 0 ? byDiscount : newest;
+  return `<section class="block autostrip">
+    <div class="bhead"><h2>${icon('sparkle', 18)} جديد الأسبوع</h2><a href="/trend" data-link>عرض الكل</a></div>
+    <div class="marq" data-marq>${best.concat(best.slice(0, 3)).map(productCard).join('')}</div>
   </section>`;
 }
 
@@ -96,12 +111,17 @@ export function pageHome() {
     categories: categoryGrid,
     offers: offersRow,
     flash: flashRow,
+    autostrip: autoStrip,
     nearby: nearbyStrip,
     products: productsGrid,
     stores: storesRow,
     faq: faqBlock
   };
-  const order = list('homeSections').map((s) => s.id).filter((id) => blocks[id]);
+  let order = list('homeSections').map((s) => s.id).filter((id) => blocks[id]);
+  if (!order.length || !order.includes('autostrip')) {
+    const i = order.indexOf('flash');
+    order = [...order.slice(0, i >= 0 ? i + 1 : 2), 'autostrip', ...order.slice(i >= 0 ? i + 1 : 2)];
+  }
   const seen = new Set();
   const html = order.filter((id) => !seen.has(id) && seen.add(id)).map((id) => blocks[id]()).join('');
   return `${homeHeader()}

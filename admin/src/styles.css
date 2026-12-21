@@ -74,3 +74,9 @@ td.items{max-width:240px;color:var(--muted);font-size:12px}
   .sitem{white-space:nowrap}
   .content{padding:12px}
 }
+
+.editform{background:#fff;border:1px solid #FFE6D3;border-radius:18px;padding:16px;margin-bottom:16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;box-shadow:0 8px 24px rgba(120,70,20,.06)}
+.editform .ehead{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.editform .btn.primary{grid-column:1/-1;justify-self:start}
+label.row{display:flex;align-items:center;gap:8px}
+.side{max-height:calc(100vh - 56px);overflow-y:auto}
