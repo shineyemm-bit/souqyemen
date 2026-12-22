@@ -3,7 +3,7 @@ import { firebaseConfig } from './firebase.js';
 import { initializeApp } from 'firebase/app';
 import {
   getFirestore, collection, getDocs, doc, getDoc, addDoc, updateDoc, setDoc,
-  query, where, serverTimestamp, deleteDoc
+  query, where, serverTimestamp, deleteDoc, getCountFromServer
 } from 'firebase/firestore';
 import {
   getAuth, onAuthStateChanged, createUserWithEmailAndPassword,
@@ -27,7 +27,7 @@ export function parseRoute() {
 
 export const state = {
   data: {}, cart: load('sy_cart', []), fav: load('sy_fav', []),
-  user: null, isAdmin: false, orders: [], notifs: [], apps: [],
+  user: null, isAdmin: false, orders: [], notifs: [], apps: [], follows: [], storeTab: 'all', submitting: false,
   address: null, city: load('sy_city', '') || '', zone: load('sy_zone', ''),
   route: parseRoute(), ready: false, drawer: false, doorId: load('sy_door', ''), tab: 'products'
 };
@@ -206,20 +206,26 @@ export async function saveAddress(uid, data) {
 
 /* ---------- applications: فتح متجر / مندوب توصيل ---------- */
 export async function submitApplication(type, form) {
+  // منع تكرار الطلب: إن كان للمستخدم طلب قائم (قيد المراجعة/مقبول) لا ننشئ غيره
+  const kind = type === 'courier' ? 'courier' : 'store';
+  const s0 = await getDocs(query(collection(db, 'applications'), where('userId', '==', state.user.uid)));
+  const existing = s0.docs.map((x) => ({ ...x.data(), _id: x.id }))
+    .find((a) => (a.type === 'courier' ? 'courier' : 'store') === kind && a.status !== 'rejected');
+  if (existing) { state.apps = s0.docs.map((x) => ({ ...x.data(), _id: x.id })); return existing._id; }
   const fd = new FormData(form);
   const data = Object.fromEntries(fd.entries());
   delete data.type;
   const ref = await addDoc(collection(db, 'applications'), {
-    ...data, type, status: 'pending',
+    ...data, type: kind, status: 'pending',
     userId: state.user.uid, userEmail: state.user.email || '', userName: state.user.displayName || '',
     createdAt: serverTimestamp()
   });
-  const isStore = type === 'store';
+  const isStore = kind === 'store';
   await addNotif({
     userId: state.user.uid, type: 'application',
     title: isStore ? 'تم استلام طلب فتح المتجر' : 'تم استلام طلب الانضمام كمندوب',
     body: 'فريقنا سيراجع الطلب ويتواصل معك على رقم التواصل قريباً.',
-    link: type === 'store' ? '/join/store' : '/join/courier'
+    link: isStore ? '/join/store' : '/join/courier'
   });
   await addNotif({
     userId: 'admin', type: 'application',
@@ -229,6 +235,39 @@ export async function submitApplication(type, form) {
   });
   return ref.id;
 }
+
+/* ---------- متابعة المتاجر ---------- */
+export async function toggleFollow(storeId) {
+  if (!state.user) { toast('سجّل الدخول لمتابعة المتجر'); return; }
+  const id = `${state.user.uid}_${storeId}`;
+  const on = state.follows.includes(storeId);
+  try {
+    if (on) {
+      await deleteDoc(doc(db, 'follows', id));
+      state.follows = state.follows.filter((x) => x !== storeId);
+      toast('تم إلغاء متابعة المتجر');
+    } else {
+      await setDoc(doc(db, 'follows', id), { userId: state.user.uid, storeId, createdAt: serverTimestamp() });
+      state.follows = [...state.follows, storeId];
+      toast('تتابع المتجر الآن ✓');
+    }
+  } catch (e) { toast('تعذّر: ' + (e.code || e.message)); }
+  rerender();
+}
+export async function loadFollows() {
+  if (!state.user) { state.follows = []; return; }
+  try {
+    const s = await getDocs(query(collection(db, 'follows'), where('userId', '==', state.user.uid)));
+    state.follows = s.docs.map((x) => x.data().storeId);
+  } catch { state.follows = []; }
+}
+export async function storeFollowers(storeId) {
+  try {
+    const c = await getCountFromServer(query(collection(db, 'follows'), where('storeId', '==', storeId)));
+    return c.data().count;
+  } catch { return 0; }
+}
+
 export async function loadApplications() {
   if (!state.user) { state.apps = []; return; }
   try {

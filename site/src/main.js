@@ -1,7 +1,7 @@
 import {
   state, parseRoute, navigate, rerender, loadData, loadOrders, checkAdmin, toast,
   addToCart, setQty, toggleFav, submitOrder, cancelOrder,
-  saveAddress, submitApplication, loadNotifs, loadProfile, loadApplications, markRead,
+  saveAddress, submitApplication, loadNotifs, loadProfile, loadApplications, markRead, toggleFollow, loadFollows,
   markAllRead, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword,
   signOut, updateProfile, settings, esc, save, deleteProduct, saveProduct, saveStore, all
 } from './core.js';
@@ -82,30 +82,39 @@ function initSlider() {
   start();
 }
 
-/* شريط المنتجات المتحرك تلقائياً (حركة انسيابية مستمرة بلا نهاية) */
+/* شريط المنتجات المتحرك تلقائياً — rAF انسيابي بلا نهاية (يتوقف عند اللمس) */
 function initMarquee() {
   document.querySelectorAll('[data-marq]').forEach((el) => {
+    if (el.dataset.ready === '1') return;
+    el.dataset.ready = '1';
+    const cards = [...el.children];
+    if (!cards.length) return;
+    const track = document.createElement('div');
+    track.className = 'marq-track';
+    cards.forEach((c) => track.appendChild(c));
+    // نسخة ثانية لحركة لا نهائية
+    cards.forEach((c) => { const k = c.cloneNode(true); k.setAttribute('aria-hidden', 'true'); track.appendChild(k); });
+    el.appendChild(track);
     let paused = false;
     el.addEventListener('pointerenter', () => { paused = true; });
     el.addEventListener('pointerleave', () => { paused = false; });
     el.addEventListener('touchstart', () => { paused = true; }, { passive: true });
-    el.addEventListener('touchend', () => { setTimeout(() => { paused = false; }, 2500); }, { passive: true });
-    let dir = -1, last = 0, stuck = 0;
-    if (!el.dataset.animated) el.dataset.animated = '1';
-    clearInterval(el._t);
-    el._t = setInterval(() => {
-      if (paused || !document.body.contains(el)) return;
-      const half = el.scrollWidth / 2;
-      if (half < el.clientWidth + 20) return;
-      // لفّه عند منتصف المسار للحصول على حركة لا نهائية
-      if (el.scrollLeft <= -half) el.scrollLeft += half;
-      else if (el.scrollLeft >= half) el.scrollLeft -= half;
-      const before = el.scrollLeft;
-      el.scrollLeft = before + dir * 1;
-      if (el.scrollLeft === before) {
-        if (++stuck > 6) { dir = -dir; stuck = 0; }
-      } else stuck = 0;
-    }, 28);
+    el.addEventListener('touchend', () => { setTimeout(() => { paused = false; }, 1800); }, { passive: true });
+    let x = 0, last = performance.now(), half = 0;
+    const measure = () => { half = track.scrollWidth / 2; };
+    measure();
+    setTimeout(measure, 400);
+    const step = (now) => {
+      if (!document.body.contains(el)) return;
+      const dt = Math.min(48, now - last); last = now;
+      if (!paused && half > 0) {
+        x += dt * 0.032;                  // ≈32px/ثانية — حركة هادئة
+        if (x >= half) x -= half;
+        track.style.transform = `translate3d(${x}px,0,0)`;   // RTL: الموجب يحرّك لليسار
+      }
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
   });
 }
 
@@ -128,6 +137,19 @@ async function handleAction(a, act, e) {
       if (state.route.path !== '/') navigate('/'); else rerender(); break;
     case 'cat': state.catId = act.dataset.id; state.tab = 'products'; rerender(); break;
     case 'tab': state.tab = act.dataset.tab; rerender(); break;
+    case 'stab': state.storeTab = act.dataset.tab; rerender(); break;
+    case 'scat': { e.preventDefault(); const v = act.dataset.id || '';
+      state.storeCat = v || '';
+      if (v === '_offers') { state.storeTab = 'offers'; state.storeCat = ''; }
+      else if (v === '_top') { state.storeTab = 'top'; state.storeCat = ''; }
+      else if (state.storeTab !== 'about') state.storeTab = state.storeTab === 'offers' || state.storeTab === 'top' ? 'all' : state.storeTab;
+      rerender(); break; }
+    case 'follow': await toggleFollow(act.dataset.id); break;
+    case 'share': {
+      const url = location.origin + '/store/' + act.dataset.id;
+      try { if (navigator.share) await navigator.share({ title: act.dataset.name || '', url }); else { await navigator.clipboard.writeText(url); toast('تم نسخ رابط المتجر ✓'); } }
+      catch { toast('رابط المتجر: ' + url); }
+      break; }
     case 'sort': state.sort = act.dataset.sort; rerender(); break;
     case 'drawer': state.drawer = true; render(); break;
     case 'close-drawer': state.drawer = false; render(); break;
@@ -228,9 +250,11 @@ document.addEventListener('submit', async (e) => {
       if (!state.user) return navigate('/login');
       await saveAddress(state.user.uid, Object.fromEntries(fd.entries()));
       toast('تم حفظ العنوان ✓');
+    } else if (kind === 'storesearch') {
+      state.storeQuery = String(fd.get('q') || ''); rerender();
     } else if (kind === 'join') {
       if (!state.user) return navigate('/login');
-      await submitApplication(String(fd.get('type') || 'store'), f);
+      const wasNew = await submitApplication(String(fd.get('type') || 'store'), f);
       await Promise.all([loadNotifs(), loadApplications()]);
       toast('تم إرسال الطلب إلى الإدارة ✓');
       rerender();
@@ -299,7 +323,7 @@ window.addEventListener('error', (e) => {
   onAuthStateChanged(core.auth, async (u) => {
     state.user = u;
     await checkAdmin(u);
-    await Promise.all([loadOrders(), loadNotifs(), loadProfile(), loadApplications()]);
+    await Promise.all([loadOrders(), loadNotifs(), loadProfile(), loadApplications(), loadFollows()]);
     try { await loadData(); } catch (e) {}
     if (state.ready) render();
   });

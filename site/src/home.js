@@ -56,7 +56,7 @@ function autoStrip() {
   const best = byDiscount[0] && discount(byDiscount[0]) > 0 ? byDiscount : newest;
   return `<section class="block autostrip">
     <div class="bhead"><h2>${icon('sparkle', 18)} جديد الأسبوع</h2><a href="/trend" data-link>عرض الكل</a></div>
-    <div class="marq" data-marq>${best.concat(best.slice(0, 3)).map(productCard).join('')}</div>
+    <div class="marq" data-marq>${best.map(productCard).join('')}</div>
   </section>`;
 }
 

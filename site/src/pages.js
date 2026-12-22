@@ -135,7 +135,7 @@ export function pageProduct(id) {
     <div class="pdprice">${p.price != null ? `<b>${money(p.price)}</b>` : `<b class="tbd">يُحدد لاحقاً</b>`}${p.oldPrice ? `<s>${money(p.oldPrice)}</s>` : ''}</div>
     <button class="btn primary" data-action="add" data-id="${p.id}">${icon('cart', 19)} أضف إلى السلة</button>
   </div>
-  ${related.length ? `<div class="bhead padtop" style="margin-top:14px"><h2>منتجات مشابهة</h2></div><div class="marq" data-marq>${related.concat(related.slice(0, 2)).map(productCard).join('')}</div>` : ''}`;
+  ${related.length ? `<div class="bhead padtop" style="margin-top:14px"><h2>منتجات مشابهة</h2></div><div class="marq" data-marq>${related.map(productCard).join('')}</div>` : ''}`;
 }
 
 /* ================= البحث مع الفرز ================= */
@@ -174,11 +174,63 @@ export function pageStores() {
 export function pageStore(id) {
   const st = find('stores', id);
   if (!st) return emptyState('المتجر غير موجود') + backHome();
-  const products = list('products').filter((p) => p.storeId === id || p.storeName === st.name);
-  return `${pageHeader(st.name)}
-  <div class="doorhero" style="--c:#F37021"><span class="dh-ico">${icon('store', 26)}</span>
-    <div><h2>${esc(st.name)}</h2><p>${esc(st.desc || '')}</p></div></div>
-  <div class="pgrid padtop">${products.map(productCard).join('') || emptyState('لا توجد منتجات لهذا المتجر بعد')}</div>`;
+  const all = list('products').filter((p) => p.storeId === id || p.storeName === st.name);
+  const tab = state.storeTab || 'all';
+  const cats = [...new Set(all.map((p) => p.categoryId).filter(Boolean))].map((cid) => find('categories', cid)).filter(Boolean);
+  const activeCat = state.storeCat || '';
+  let items = all;
+  if (tab === 'offers') items = all.filter((x) => discount(x) > 0);
+  if (tab === 'top') items = all.filter((x) => x.popular);
+  if (activeCat) items = items.filter((x) => x.categoryId === activeCat);
+  const q = (state.storeQuery || '').trim().toLowerCase();
+  if (q) items = items.filter((x) => (x.name || '').toLowerCase().includes(q));
+  const following = (state.follows || []).includes(st.id);
+  const followers = state.storeFollowers?.[id];
+  const tabs = [['all', 'جميع المنتجات'], ['top', 'الأكثر طلباً'], ['offers', 'العروض'], ['about', 'عن المتجر']];
+  return `<div class="storecover" style="${st.cover ? `background-image:url('${esc(st.cover)}')` : ''}">
+    <div class="sc-nav">
+      <button class="sc-btn" data-action="back" aria-label="رجوع">${icon('arrowR', 20)}</button>
+      <span class="sc-grow"></span>
+      <a class="sc-btn" href="/cart" data-link aria-label="السلة">${icon('cart', 20)}${cartCount() ? `<i class="nb">${cartCount()}</i>` : ''}</a>
+      <button class="sc-btn" data-action="share" data-id="${st.id}" data-name="${esc(st.name)}" aria-label="مشاركة">${icon('sparkle', 18)}</button>
+    </div>
+    <div class="sc-badges">
+      <span class="sc-open">مفتوح</span>
+      <span class="sc-min">${icon('bolt', 13)} ${esc(st.deliveryTime || '30-60 دقيقة')}</span>
+    </div>
+  </div>
+  <div class="storecard2">
+    <span class="slogo big">${st.logo ? `<img src="${esc(st.logo)}" alt="${esc(st.name)}"/>` : icon(st.icon || 'store', 34)}</span>
+    <div class="sinfo"><b>${esc(st.name)}</b><small>${esc(st.desc || st.category || '')}</small></div>
+    <button class="followbtn lg ${following ? 'on' : ''}" data-action="follow" data-id="${st.id}">${following ? 'متابَع ✓' : '+ متابعة'}</button>
+  </div>
+  <div class="storestats">
+    <div><b>★ ${esc(st.rating || '0.0')}</b><small>التقييم (0)</small></div>
+    <div><b>${all.length}</b><small>منتج</small></div>
+    <div><b>${esc((st.deliveryTime || '30-60').replace(' دقيقة', ' min'))}</b><small>التوصيل</small></div>
+  </div>
+  <a class="storen ote" href="/p/help" data-link>${icon('chat', 18)} ملاحظة على المتجر</a>
+  <div class="stabs">${tabs.map(([k, l]) => `<button class="stab ${tab === k ? 'on' : ''}" data-action="stab" data-tab="${k}">${l}</button>`).join('')}</div>
+  ${tab === 'about' ? `<div class="pdsection"><h3>عن المتجر</h3>
+      <p class="pddesc">${esc(st.desc || 'لم يضف المتجر وصفاً بعد.')}</p>
+      <div class="pdspecs" style="margin-top:10px">
+        <div>الباب<b>${esc((find('doors', st.doorId) || {}).name || st.category || '—')}</b></div>
+        <div>مدة التوصيل<b>${esc(st.deliveryTime || '30-60 دقيقة')}</b></div>
+        <div>التواصل<b>${esc(st.phone || '—')}</b></div>
+        <div>المدينة<b>${esc(st.city || 'صنعاء')}</b></div>
+      </div></div>` : `
+  <div class="catchips stchips">
+    <button class="catchip ${!activeCat ? 'on' : ''}" data-action="scat" data-id="">${icon('grid', 16)}<span>الكل</span></button>
+    <button class="catchip ${activeCat === '_offers' ? 'on' : ''}" data-action="scat" data-id="_offers">${icon('percent', 16)}<span>العروض</span></button>
+    <button class="catchip ${activeCat === '_top' ? 'on' : ''}" data-action="scat" data-id="_top">${icon('bolt', 16)}<span>الأكثر طلباً</span></button>
+    ${cats.map((c) => `<a class="catchip ${activeCat === c.id ? 'on' : ''}" href="#" data-action="scat" data-id="${c.id}">${c.image ? `<img src="${esc(c.image)}" alt="" loading="lazy"/>` : ''}<span>${esc(c.name)}</span></a>`).join('')}
+  </div>
+  <div class="storerow"><span class="cntbadge">${items.length} منتج</span></div>
+  <form class="searchbox instore" data-form="storesearch" role="search">
+    <button class="sgo" type="submit">${apkSvg('search', 20)}</button>
+    <input name="q" type="search" value="${esc(state.storeQuery || '')}" placeholder="بحث عن السلعة في المتجر..." aria-label="بحث في المتجر"/>
+  </form>
+  <div class="pgrid padtop">${items.map(productCard).join('') || emptyState(q ? 'لا نتائج لهذا البحث' : 'لا توجد منتجات في هذا المتجر بعد')}</div>`}`;
 }
 
 /* ================= السلة ================= */

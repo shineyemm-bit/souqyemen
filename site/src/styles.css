@@ -476,3 +476,68 @@ body{background:#FDF4EC}
 .olist li{line-height:1.5}
 .oscroll{scroll-snap-type:x mandatory;scroll-behavior:smooth}
 .ocard{scroll-snap-align:start}
+
+/* ================= توحيد بطاقات المنتجات ================= */
+.pgrid{align-items:stretch}
+.pcard{height:100%}
+.pmedia{aspect-ratio:1/1;flex:none}
+.pbody{flex:1;justify-content:flex-start}
+.pdeliv{height:22px;max-width:100%;overflow:hidden;white-space:nowrap}
+.pdeliv span{overflow:hidden;text-overflow:ellipsis}
+.prow1{height:20px;flex-wrap:nowrap;overflow:hidden;align-items:center}
+.prow1 .unit{flex:none}
+.pstore{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.pstore span{overflow:hidden;text-overflow:ellipsis;display:block}
+.pname{height:2.84em;min-height:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+.prow{margin-top:auto;height:42px}
+.prices{min-width:0;overflow:hidden}
+.prices b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;display:block;font-size:14px}
+.prices s{white-space:nowrap;display:block;overflow:hidden;text-overflow:ellipsis}
+.addbtn{align-self:flex-end}
+/* بطاقات العروض */
+.oscroll{align-items:stretch}
+.ocard{height:auto;display:flex}
+.oimg{height:118px;flex:none}
+.obody{display:flex;flex-direction:column;gap:4px;padding:9px 11px 11px;flex:1;min-width:0}
+.otitle{font-size:14px;font-weight:800;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;height:2.7em;word-break:break-word}
+.osub{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.olist{display:flex;flex-direction:column;gap:2px;overflow:hidden;max-height:4.6em}
+.olist i{font-style:normal;font-size:11px;color:#5D6678;background:#F7F9FC;border-radius:7px;padding:1px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.oprice{margin:6px 0 0 !important;display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none}
+.oprice s{white-space:nowrap}
+/* أشرطة متحركة */
+.marq{overflow:hidden}
+.marq-track{display:flex;gap:12px;flex:none;will-change:transform}
+.marq-track>.pcard{flex:none;width:168px}
+@media(max-width:400px){.marq-track>.pcard{width:152px}}
+/* ================= صفحة المتجر (مثل المصدر) ================= */
+.storecover{position:relative;height:150px;background:linear-gradient(135deg,#FF9A45,#F2671B 60%,#E8560F);background-size:cover;background-position:center;border-radius:0 0 26px 26px}
+.sc-nav{position:absolute;top:12px;left:12px;right:12px;display:flex;gap:8px;align-items:center}
+.sc-grow{flex:1}
+.sc-btn{position:relative;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.92);color:#E8671A;display:grid;place-items:center;box-shadow:0 6px 16px rgba(160,80,20,.18);font-weight:800}
+.sc-badges{position:absolute;bottom:18px;left:12px;right:12px;display:flex;justify-content:space-between}
+.sc-open,.sc-min{display:inline-flex;align-items:center;gap:4px;background:rgba(20,30,25,.42);color:#fff;font-size:11px;font-weight:700;border-radius:99px;padding:3px 9px;backdrop-filter:blur(2px)}
+.sc-open::before{content:'';width:7px;height:7px;border-radius:50%;background:#38D26E}
+.storecard2{display:flex;align-items:center;gap:10px;background:#fff;border-radius:22px;margin:-26px 12px 0;padding:12px;position:relative;z-index:2;box-shadow:var(--shadow-lg);border:1px solid #FFE6D3}
+.slogo.big{width:58px;height:58px;border-radius:18px;font-size:30px}
+.storecard2 .sinfo b{font-size:16px}
+.followbtn{flex:none;border:1.6px solid var(--accent);color:#fff;background:var(--accent);border-radius:99px;padding:7px 13px;font-size:12px;font-weight:800;white-space:nowrap}
+.followbtn.on{background:#fff;color:var(--accent)}
+.followbtn.lg{padding:8px 14px;font-size:12.5px}
+.storestats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 12px 0;background:#FFF8F2;border:1px solid #FFE6D3;border-radius:18px;padding:10px}
+.storestats div{text-align:center;border-inline-start:1px solid #FFE6D3}
+.storestats div:first-child{border-inline-start:0}
+.storestats b{display:block;font-size:14px;font-weight:800;color:#B4520D}
+.storestats small{font-size:10.5px;color:var(--muted)}
+.storen{display:flex;align-items:center;justify-content:center;gap:7px;margin:10px 12px 0;background:#fff;border:1px solid #FFE0C7;color:#B4520D;border-radius:16px;padding:11px;font-size:13px;font-weight:700}
+.stabs{display:flex;gap:6px;padding:12px 12px 0;overflow-x:auto;scrollbar-width:none}
+.stabs::-webkit-scrollbar{display:none}
+.stab{flex:none;border-radius:14px;background:#fff;border:1px solid var(--line);padding:8px 12px;font-size:12.5px;font-weight:700;color:#5D6678}
+.stab.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.stchips{padding-top:10px}
+.storerow{display:flex;justify-content:flex-end;padding:0 12px}
+.cntbadge{background:#FFF2E5;color:#B4520D;font-size:12px;font-weight:800;border-radius:10px;padding:3px 10px;margin-top:8px}
+.searchbox.instore{margin:8px 12px 0}
+/* بطاقة المتجر في القوائم مع زر متابعة */
+.scard{padding:10px 12px;gap:10px}
+.scard-main{display:flex;align-items:center;gap:12px;flex:1;min-width:0}

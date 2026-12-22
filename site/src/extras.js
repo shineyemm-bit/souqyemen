@@ -15,7 +15,19 @@ export function pageJoin(type) {
   }
   const doors = list('doors').map((d) => `<option value="${esc(d.name)}">${esc(d.name)}</option>`).join('');
   const mine = (state.apps || []).filter((a) => (type === 'courier' ? a.type === 'courier' : a.type !== 'courier'));
+  const active = mine.find((a) => a.status !== 'rejected');
   const u = state.user;
+  if (active) {
+    const ok = active.status === 'approved';
+    return `${pageHeader(title)}
+    <div class="joinhero" style="margin-top:12px">
+      <img src="${APK}/image/${isStore ? 'store_icon' : 'delivery_icon'}.png" alt="" width="56" height="56"/>
+      <div><b>${ok ? 'تمت الموافقة ✓' : 'طلبك قيد المراجعة'}</b>
+        <small>${ok ? (isStore ? 'متجرك جاهز — افتح لوحة التاجر لإضافة المنتجات.' : 'تم قبول انضمامك كمندوب.') : `اسم الطلب: ${esc(active.storeName || active.name || '')} — سيصلك إشعار فور قبول الطلب.`}</small></div>
+    </div>
+    <div class="center">${ok && isStore ? `<a class="btn primary" href="/merchant" data-link>${icon('store', 18)} فتح لوحة التاجر</a>` : `<a class="btn ghost" href="/notifications" data-link>${icon('bell', 18)} الإشعارات</a>`}</div>
+    <p class="muted center">لا يمكن إرسال طلب ثانٍ أثناء وجود طلب قائم — يمنع النظام التكرار تلقائياً.</p>`;
+  }
   return `${pageHeader(title)}
   <div class="joinhero">
     <img src="${APK}/image/${isStore ? 'store_icon' : 'delivery_icon'}.png" alt="" width="56" height="56"/>
@@ -37,7 +49,7 @@ export function pageJoin(type) {
       ? `<label>العنوان / الموقع<textarea name="address" rows="2" placeholder="الحي، الشارع، أقرب معلم"></textarea></label>`
       : `<label>وسيلة النقل<select name="vehicle"><option>دراجة نارية</option><option>سيارة</option><option>مشي</option></select></label>`}
     <label>ملاحظات<input name="notes" placeholder="أي تفاصيل إضافية"/></label>
-    <button class="btn primary w100" type="submit">${icon('check', 18)} إرسال الطلب</button>
+    <button class="btn primary w100" type="submit" data-submit-btn>${icon('check', 18)} إرسال الطلب</button>
     <p class="muted center">سيصل طلبك إلى الإدارة ويظهر في لوحة التحكم فوراً.</p>
   </form>`;
 }

@@ -244,6 +244,11 @@ function renderApplications(box) {
       </tr>`).join('') || `<tr><td colspan="10" class="muted center">لا توجد طلبات انضمام</td></tr>`}</tbody>
     </table></div>`;
   const notify = (userId, title, body, link) => addDoc(collection(db, 'notifications'), { userId, title, body, link: link || '/notifications', type: 'application', read: false, createdAt: serverTimestamp() });
+  // إغلاق الطلبات المكررة لنفس المستخدم تلقائياً عند وجود طلب مقبول
+  const closeDuplicates = async (a) => {
+    const dups = state.docs.filter((x) => x._id !== a._id && x.userId === a.userId && x.type === a.type && x.status === 'pending');
+    for (const d of dups) { try { await updateDoc(doc(db, 'applications', d._id), { status: 'rejected', note: 'طلب مكرر — أُغلق تلقائياً', decidedAt: serverTimestamp() }); } catch {} }
+  };
 
   const approve = async (a) => {
     const sid = a.storeOwnerId || '';
@@ -270,7 +275,8 @@ function renderApplications(box) {
       await notify(a.userId, 'تم قبول انضمامك كمندوب ✓', 'سنتواصل معك لتفعيل حساب المندوب.', '/account');
       await notify('admin', 'تم قبول مندوب: ' + (a.name || ''), '', 'applications');
     }
-    toast('تمت الموافقة');
+    await closeDuplicates(a);
+    await loadCol(); toast('تمت الموافقة');
   };
   const reject = async (a) => {
     await updateDoc(doc(db, 'applications', a._id), { status: 'rejected', decidedAt: serverTimestamp() });
@@ -280,7 +286,7 @@ function renderApplications(box) {
   box.querySelectorAll('[data-approve]').forEach((b) => b.addEventListener('click', async () => {
     const a = state.docs.find((d) => d._id === b.dataset.approve);
     b.disabled = true;
-    try { await approve(a); await loadCol(); } catch (x) { b.disabled = false; toast('فشل: ' + x.message); }
+    try { await approve(a); } catch (x) { b.disabled = false; toast('فشل: ' + x.message); }
   }));
   box.querySelectorAll('[data-reject]').forEach((b) => b.addEventListener('click', async () => {
     const a = state.docs.find((d) => d._id === b.dataset.reject);

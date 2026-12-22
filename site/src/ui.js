@@ -92,7 +92,7 @@ export function doorChips(includeAll = true) {
   }).join('')}</div>`;
 }
 
-/* بطاقة منتج مطابقة لشاشة التطبيق */
+/* بطاقة منتج مطابقة لشاشة التطبيق — ارتفاع موحّد ونصوص مضبوطة */
 export function productCard(p) {
   const d = discount(p), fav = state.fav.includes(p.id);
   const st = p.storeName || (p.storeId ? (find('stores', p.storeId) || {}).name : '');
@@ -139,19 +139,26 @@ export function offerCard(o) {
   return `<a class="ocard" href="${esc(o.link || '/offers')}" data-link>
     <span class="oimg">${o.image ? `<img src="${esc(o.image)}" alt="${esc(o.title)}" loading="lazy"/>` : icon('bolt', 40)}
       ${o.badge ? `<i class="obadge">${esc(o.badge)}</i>` : ''}${d ? `<i class="opct">${d}%</i>` : ''}</span>
-    <b>${esc(o.title)}</b>
-    ${o.subtitle ? `<small>${esc(o.subtitle)}</small>` : ''}
-    ${Array.isArray(o.items) && o.items.length ? `<ul class="olist">${o.items.slice(0, 6).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
-    ${o.price != null ? `<span class="oprice">${esc(o.priceLabel || money(o.price))}${o.oldPrice ? ` <s>${money(o.oldPrice)}</s>` : ''}</span>` : ''}
+    <span class="obody">
+      <b class="otitle">${esc(o.title)}</b>
+      ${o.subtitle ? `<small class="osub">${esc(o.subtitle)}</small>` : ''}
+      ${Array.isArray(o.items) && o.items.length ? `<span class="olist">${o.items.slice(0, 4).map((x) => `<i>${esc(x)}</i>`).join('')}</span>` : ''}
+      ${o.price != null ? `<span class="oprice">${esc(o.priceLabel || money(o.price))}${o.oldPrice ? ` <s>${money(o.oldPrice)}</s>` : ''}</span>` : ''}
+    </span>
   </a>`;
 }
 
+/* بطاقة متجر مع زر متابعة اختياري */
 export function storeCard(st) {
-  return `<a class="scard" href="/store/${st.id}" data-link>
-    <span class="slogo">${st.logo ? `<img src="${esc(st.logo)}" alt="${esc(st.name)}"/>` : icon(st.icon || 'store', 26)}</span>
-    <span class="sinfo"><b>${esc(st.name)}</b><small>${esc(st.desc || st.category || '')}</small>
-      ${st.rating ? `<em>★ ${esc(st.rating)} • ${esc(st.deliveryTime || '30-60 دقيقة')}</em>` : ''}</span>
-  </a>`;
+  const following = (state.follows || []).includes(st.id);
+  return `<div class="scard">
+    <a class="scard-main" href="/store/${st.id}" data-link>
+      <span class="slogo">${st.logo ? `<img src="${esc(st.logo)}" alt="${esc(st.name)}"/>` : icon(st.icon || 'store', 26)}</span>
+      <span class="sinfo"><b>${esc(st.name)}</b><small>${esc(st.desc || st.category || '')}</small>
+        ${st.rating ? `<em>★ ${esc(st.rating)} • ${esc(st.deliveryTime || '30-60 دقيقة')}</em>` : ''}</span>
+    </a>
+    <button class="followbtn ${following ? 'on' : ''}" data-action="follow" data-id="${st.id}" aria-label="متابعة ${esc(st.name)}">${following ? 'متابَع ✓' : '+ متابعة'}</button>
+  </div>`;
 }
 
 export function emptyState(t, sub = '') {
