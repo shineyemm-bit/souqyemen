@@ -184,9 +184,10 @@ export function pageStore(id) {
   if (activeCat) items = items.filter((x) => x.categoryId === activeCat);
   const q = (state.storeQuery || '').trim().toLowerCase();
   if (q) items = items.filter((x) => (x.name || '').toLowerCase().includes(q));
+  const branches = list('branches').filter((b) => b.storeId === id && b.active !== false);
   const following = (state.follows || []).includes(st.id);
   const followers = state.storeFollowers?.[id];
-  const tabs = [['all', 'جميع المنتجات'], ['top', 'الأكثر طلباً'], ['offers', 'العروض'], ['about', 'عن المتجر']];
+  const tabs = [['all', 'جميع المنتجات'], ['top', 'الأكثر طلباً'], ['offers', 'العروض'], ...(branches.length ? [['branches', 'الفروع']] : []), ['about', 'عن المتجر']];
   return `<div class="storecover" style="${st.cover ? `background-image:url('${esc(st.cover)}')` : ''}">
     <div class="sc-nav">
       <button class="sc-btn" data-action="back" aria-label="رجوع">${icon('arrowR', 20)}</button>
@@ -211,7 +212,14 @@ export function pageStore(id) {
   </div>
   <a class="storen ote" href="/p/help" data-link>${icon('chat', 18)} ملاحظة على المتجر</a>
   <div class="stabs">${tabs.map(([k, l]) => `<button class="stab ${tab === k ? 'on' : ''}" data-action="stab" data-tab="${k}">${l}</button>`).join('')}</div>
-  ${tab === 'about' ? `<div class="pdsection"><h3>عن المتجر</h3>
+  ${tab === 'branches' ? `<div class="pdsection"><h3>فروع ${esc(st.name)}</h3>
+      <div class="brlist">${branches.map((b) => `<div class="britem">
+        <span class="brico">${icon(b.icon || 'pin', 18)}</span>
+        <div class="brinfo"><b>${esc(b.name || '')}</b>
+          <small>${esc([b.city, b.area].filter(Boolean).join(' — '))}</small>
+          ${b.address ? `<small class="braddr">${esc(b.address)}</small>` : ''}
+          <em>${b.hours ? `${esc(b.hours)}` : ''}${b.phone ? ` • ${esc(b.phone)}` : ''}</em></div>
+      </div>`).join('')}</div></div>` : tab === 'about' ? `<div class="pdsection"><h3>عن المتجر</h3>
       <p class="pddesc">${esc(st.desc || 'لم يضف المتجر وصفاً بعد.')}</p>
       <div class="pdspecs" style="margin-top:10px">
         <div>الباب<b>${esc((find('doors', st.doorId) || {}).name || st.category || '—')}</b></div>

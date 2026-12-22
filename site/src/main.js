@@ -218,6 +218,16 @@ document.addEventListener('change', async (e) => {
   inp.value = '';
 });
 
+/* تغيير القسم الرئيسي يرشّح الأقسام الفرعية المرتبطة به */
+document.addEventListener('change', (e) => {
+  const sel = e.target.closest ? e.target.closest('select[data-dep]') : null; if (!sel) return;
+  const form = sel.closest('form'); if (!form) return;
+  const target = form.querySelector(`select[name="${sel.dataset.dep}"]`); if (!target) return;
+  let rows = []; try { rows = JSON.parse(sel.dataset.depRows || '[]'); } catch {}
+  const opts = rows.filter((r) => !sel.value || r[2] === sel.value);
+  target.innerHTML = `<option value="">— بدون —</option>` + opts.map((r) => `<option value="${esc(r[0])}">${esc(r[1])}</option>`).join('');
+});
+
 const auth = () => window.__auth;
 
 document.addEventListener('submit', async (e) => {
@@ -287,7 +297,7 @@ document.addEventListener('submit', async (e) => {
       await saveStore(f.dataset.store, {
         name: String(fd.get('name') || '').trim(),
         desc: String(fd.get('desc') || ''), doorId: String(fd.get('doorId') || ''),
-        phone: String(fd.get('phone') || ''), deliveryTime: String(fd.get('deliveryTime') || '30-60 دقيقة'),
+        phone: String(fd.get('phone') || ''), city: String(fd.get('city') || ''), deliveryTime: String(fd.get('deliveryTime') || '30-60 دقيقة'),
         logo: logo[0] || ''
       });
       toast('تم حفظ بيانات المتجر ✓');

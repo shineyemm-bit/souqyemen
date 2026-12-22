@@ -110,8 +110,8 @@ export function pageMerchantProduct(id) {
       <label>الوحدة<select name="unit">${['حبة', 'كيلو جرام', 'كرتون', 'لتر', 'علبة', 'حزمة'].map((u) => `<option ${d.unit === u ? 'selected' : ''}>${u}</option>`).join('')}</select></label>
       <label>المخزون<input name="stock" type="number" min="0" step="1" value="${esc(d.stock ?? '')}" placeholder="غير محدود"/></label>
     </div>
-    <label>التصنيف<select name="categoryId" required>${cats.map((c) => `<option value="${c.id}" ${d.categoryId === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></label>
-    <label>القسم الفرعي<select name="subCategoryId"><option value="">— بدون —</option>${subs.map((s) => `<option value="${s.id}" ${d.subCategoryId === s.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></label>
+    <label>القسم الرئيسي<select name="categoryId" required data-dep="subCategoryId" data-dep-rows="${esc(JSON.stringify(subs.map((s) => [s.id, s.name, s.categoryId || ''])))}">${cats.map((c) => `<option value="${c.id}" ${d.categoryId === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></label>
+    <label>القسم الفرعي<select name="subCategoryId"><option value="">— بدون —</option>${subs.filter((s) => s.categoryId === d.categoryId).map((s) => `<option value="${s.id}" ${d.subCategoryId === s.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></label>
     <label>مدة التوصيل<input name="deliveryTime" value="${esc(d.deliveryTime || '')}" placeholder="30-60 دقيقة"/></label>
     <label>الوصف<textarea name="desc" rows="3" placeholder="تفاصيل المنتج">${esc(d.desc || '')}</textarea></label>
     <label class="checkline"><input type="checkbox" name="active" ${d.active === false ? '' : 'checked'}/> <span>إظهار المنتج في الموقع</span></label>
@@ -131,6 +131,7 @@ export function pageMerchantStore() {
     <label>اسم المتجر<input name="name" required value="${esc(st.name)}"/></label>
     <label>الوصف<input name="desc" value="${esc(st.desc || '')}"/></label>
     <label>الباب<select name="doorId">${doors.map((d) => `<option value="${d.id}" ${st.doorId === d.id ? 'selected' : ''}>${esc(d.name)}</option>`).join('')}</select></label>
+    <label>المدينة<input name="city" value="${esc(st.city || 'صنعاء')}"/></label>
     <label>رقم التواصل<input name="phone" inputmode="tel" value="${esc(st.phone || '')}"/></label>
     <label>مدة التوصيل<input name="deliveryTime" value="${esc(st.deliveryTime || '30-60 دقيقة')}"/></label>
     <button class="btn primary w100" type="submit">${icon('check', 18)} حفظ بيانات المتجر</button>

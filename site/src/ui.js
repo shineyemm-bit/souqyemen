@@ -136,15 +136,19 @@ export function subTile(sc) {
 
 export function offerCard(o) {
   const d = discount(o);
+  const items = Array.isArray(o.items) ? o.items : [];
+  const priceRow = o.price != null
+    ? `<div class="oprice">${esc(o.priceLabel || money(o.price))}${o.oldPrice ? ` <s>${money(o.oldPrice)}</s>` : ''}</div>`
+    : `<div class="oprice">${o.code ? `كود: ${esc(o.code)}` : '购进 الآن'}</div>`;
   return `<a class="ocard" href="${esc(o.link || '/offers')}" data-link>
-    <span class="oimg">${o.image ? `<img src="${esc(o.image)}" alt="${esc(o.title)}" loading="lazy"/>` : icon('bolt', 40)}
-      ${o.badge ? `<i class="obadge">${esc(o.badge)}</i>` : ''}${d ? `<i class="opct">${d}%</i>` : ''}</span>
-    <span class="obody">
-      <b class="otitle">${esc(o.title)}</b>
-      ${o.subtitle ? `<small class="osub">${esc(o.subtitle)}</small>` : ''}
-      ${Array.isArray(o.items) && o.items.length ? `<span class="olist">${o.items.slice(0, 4).map((x) => `<i>${esc(x)}</i>`).join('')}</span>` : ''}
-      ${o.price != null ? `<span class="oprice">${esc(o.priceLabel || money(o.price))}${o.oldPrice ? ` <s>${money(o.oldPrice)}</s>` : ''}</span>` : ''}
-    </span>
+    <div class="oimg">${o.image ? `<img src="${esc(o.image)}" alt="${esc(o.title || '')}" loading="lazy"/>` : icon('bolt', 40)}
+      ${o.badge ? `<i class="obadge">${esc(o.badge)}</i>` : ''}${d ? `<i class="opct">${d}%</i>` : ''}</div>
+    <div class="obody">
+      <div class="otitle">${esc(o.title || '')}</div>
+      <div class="osub">${esc(o.subtitle || '')}</div>
+      <div class="olist">${items.slice(0, 4).map((x) => `<i>${esc(x)}</i>`).join('')}</div>
+      ${priceRow}
+    </div>
   </a>`;
 }
 

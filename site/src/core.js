@@ -14,7 +14,7 @@ export const app = initializeApp(firebaseConfig);
 export const db = getFirestore(app);
 export const auth = getAuth(app);
 
-export const COLLECTIONS = ['settings', 'doors', 'categories', 'subCategories', 'stores', 'products',
+export const COLLECTIONS = ['settings', 'doors', 'categories', 'subCategories', 'stores', 'branches', 'products',
   'banners', 'offers', 'navItems', 'homeSections', 'faqs', 'features', 'steps', 'values', 'pages'];
 
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };

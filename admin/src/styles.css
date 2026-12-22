@@ -80,3 +80,6 @@ td.items{max-width:240px;color:var(--muted);font-size:12px}
 .editform .btn.primary{grid-column:1/-1;justify-self:start}
 label.row{display:flex;align-items:center;gap:8px}
 .side{max-height:calc(100vh - 56px);overflow-y:auto}
+
+.editform select,.editform input,.editform textarea{width:100%;padding:10px 12px;border:1px solid #E4D9CE;border-radius:12px;background:#fff;font-family:inherit;font-size:14px;color:#1B2434}
+.editform select:focus,.editform input:focus,.editform textarea:focus{outline:0;border-color:#F37021;box-shadow:0 0 0 3px rgba(243,112,33,.14)}

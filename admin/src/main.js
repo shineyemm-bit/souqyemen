@@ -26,6 +26,7 @@ const COLLECTIONS = [
   { id: 'subCategories', label: 'الأقسام الفرعية', icon: '🧱', fields: ['name', 'icon', 'image', 'categoryId', 'order', 'active'], cols: ['name', 'categoryId', 'icon', 'order', 'active'] },
   { id: 'doors', label: 'أبواب السوق', icon: '🚪', fields: ['name', 'alias', 'title', 'tagline', 'desc', 'cta', 'icon', 'color', 'order', 'active'], cols: ['name', 'alias', 'icon', 'color', 'order', 'active'] },
   { id: 'stores', label: 'المتاجر والمطاعم', icon: '🏪', fields: ['name', 'desc', 'category', 'icon', 'logo', 'phone', 'doorId', 'rating', 'deliveryTime', 'order', 'active'], cols: ['name', 'category', 'doorId', 'ownerId', 'order', 'active'] },
+  { id: 'branches', label: 'الفروع', icon: '📍', fields: ['name', 'storeId', 'city', 'area', 'address', 'phone', 'hours', 'icon', 'order', 'active'], cols: ['name', 'storeId', 'city', 'area', 'order', 'active'] },
   { id: 'banners', label: 'البنرات والسلايدر', icon: '🖼️', fields: ['title', 'subtitle', 'cta', 'link', 'code', 'image', 'icon', 'featured', 'order', 'active'], cols: ['title', 'code', 'link', 'order', 'active'] },
   { id: 'offers', label: 'العروض والخصومات', icon: '🎁', fields: ['title', 'subtitle', 'code', 'badge', 'percent', 'priceLabel', 'items', 'image', 'price', 'oldPrice', 'link', 'order', 'active'], cols: ['title', 'badge', 'percent', 'active'] },
   { id: 'navItems', label: 'شريط التنقل السفلي', icon: '📱', fields: ['label', 'icon', 'path', 'order', 'active'], cols: ['label', 'path', 'icon', 'order', 'active'] },
@@ -45,7 +46,7 @@ const STATUS = [
   ['delivering', 'في الطريق'], ['delivered', 'تم التوصيل'], ['cancelled', 'ملغي']
 ];
 
-const state = { user: null, isAdmin: false, col: 'products', docs: [], edit: null, busy: false };
+const state = { user: null, isAdmin: false, col: 'products', docs: [], edit: null, busy: false, refs: {} };
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const el = (id) => document.getElementById(id);
@@ -56,6 +57,19 @@ function toast(m) {
   if (!t) { t = document.createElement('div'); t.id = 'toast'; document.body.appendChild(t); }
   t.textContent = m; t.classList.add('show');
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+
+/* ---------------- تسميات عربية وقوائم منسدلة مترابطة ---------------- */
+const LABELS = { name: 'الاسم', title: 'العنوان', desc: 'الوصف', body: 'المحتوى', a: 'الجواب', q: 'السؤال', subtitle: 'العنوان الفرعي', price: 'السعر', oldPrice: 'السعر قبل الخصم', unit: 'الوحدة', deliveryTime: 'مدة التوصيل', storeName: 'اسم المتجر', storeId: 'المتجر', doorId: 'الباب', categoryId: 'القسم الرئيسي', subCategoryId: 'القسم الفرعي', badge: 'الشارة', rating: 'التقييم', image: 'رابط الصورة', icon: 'الأيقونة', order: 'الترتيب', tint: 'لون الخلفية', logo: 'الشعار', cover: 'صورة الغلاف', phone: 'رقم التواصل', city: 'المدينة', area: 'الحي / الشارع', address: 'العنوان التفصيلي', hours: 'ساعات العمل', alias: 'الاسم اللاتيني', tagline: 'الشعار النصي', color: 'اللون', cta: 'نص الزر', link: 'الرابط', code: 'الكود', percent: 'نسبة الخصم', priceLabel: 'نص السعر', items: 'عناصر العرض — سطر لكل عنصر', label: 'التسمية', path: 'المسار', num: 'الرقم', type: 'النوع', userId: 'المستخدم', read: 'مقروء', featured: 'مميز', q2: '', stock: 'المخزون' };
+const SELECTS = { doorId: 'doors', categoryId: 'categories', subCategoryId: 'subCategories', storeId: 'stores' };
+async function loadRefs() {
+  const r = {};
+  for (const c of ['doors', 'categories', 'subCategories', 'stores']) {
+    try { const s = await getDocs(collection(db, c)); r[c] = s.docs.map((x) => ({ _id: x.id, ...x.data() })); }
+    catch { r[c] = []; }
+  }
+  state.refs = r;
 }
 
 /* ---------------- auth ---------------- */
@@ -87,6 +101,17 @@ function noAccess() {
     <button class="btn ghost w100" id="out">تسجيل الخروج</button></div></div>`;
   el('out').addEventListener('click', () => signOut(auth));
 }
+
+
+/* ترشيح القسم الفرعي عند تغيير القسم الرئيسي */
+document.addEventListener('change', (e) => {
+  const sel = e.target.closest ? e.target.closest('select[name="categoryId"]') : null; if (!sel) return;
+  const form = sel.closest('form'); if (!form) return;
+  const sub = form.querySelector('select[name="subCategoryId"]'); if (!sub) return;
+  let rows = []; try { rows = JSON.parse(sub.dataset.opts || '[]'); } catch {}
+  const f = rows.filter((r) => !sel.value || r[2] === sel.value);
+  sub.innerHTML = '<option value="">— بدون —</option>' + f.map((r) => `<option value="${esc(r[0])}">${esc(r[1])}</option>`).join('');
+});
 
 /* ---------------- shell ---------------- */
 function shell() {
@@ -156,10 +181,21 @@ function editForm(c) {
     ${d._new ? `<label>المعرّف (ID)<input name="_id" required pattern="[A-Za-z0-9_-]+" placeholder="my-item" /></label>` : ''}
     ${c.fields.map((k) => {
       const v = d[k];
+      const lab = LABELS[k] || k;
       if (k === 'active') return `<label class="row"><input type="checkbox" name="active" ${v === false ? '' : 'checked'} /><span>ظاهر في الموقع</span></label>`;
       if (k === 'featured' || k === 'popular' || k === 'flash') return `<label class="row"><input type="checkbox" name="${k}" ${v ? 'checked' : ''} /><span>${k === 'featured' ? 'بنر مميز' : k === 'popular' ? 'الأكثر مبيعاً' : 'تخفيض حصري'}</span></label>`;
+      if (SELECTS[k]) {
+        let rows = ((state.refs || {})[SELECTS[k]] || []).map((x) => [x._id, x.name || x.title || x._id, x.categoryId || '']);
+        if (k === 'subCategoryId') {
+          const cur = d.categoryId || '';
+          const opts = rows.filter((r) => !cur || r[2] === cur);
+          return `<label>${esc(lab)}<select name="subCategoryId" data-opts="${esc(JSON.stringify(rows))}"><option value="">— بدون —</option>${opts.map((r) => `<option value="${esc(r[0])}" ${v === r[0] ? 'selected' : ''}>${esc(r[1])}</option>`).join('')}</select></label>`;
+        }
+        return `<label>${esc(lab)}<select name="${k}"><option value="">— اختر —</option>${rows.map((r) => `<option value="${esc(r[0])}" ${v === r[0] ? 'selected' : ''}>${esc(r[1])}</option>`).join('')}</select></label>`;
+      }
+      if (k === 'items') return `<label>${esc(lab)}<textarea name="items" rows="4" placeholder="سطر لكل عنصر">${esc(Array.isArray(v) ? v.join('\n') : (v ?? ''))}</textarea></label>`;
       const isLong = k === 'desc' || k === 'body' || k === 'a' || k === 'subtitle';
-      return `<label>${esc(k)}${isLong ? `<textarea name="${k}" rows="3">${esc(v ?? '')}</textarea>` : `<input name="${k}" value="${esc(v ?? '')}" />`}</label>`;
+      return `<label>${esc(lab)}${isLong ? `<textarea name="${k}" rows="3">${esc(v ?? '')}</textarea>` : `<input name="${k}" value="${esc(v ?? '')}" />`}</label>`;
     }).join('')}
     <button class="btn primary" type="submit">حفظ التغييرات</button>
   </form>`;
@@ -172,6 +208,7 @@ async function saveEdit(e) {
   const out = {};
   for (const k of c.fields) {
     if (k === 'active' || k === 'featured' || k === 'popular' || k === 'flash') { out[k] = fd.get(k) === 'on'; continue; }
+    if (k === 'items') { out[k] = String(fd.get(k) || '').split('\n').map((x) => x.trim()).filter(Boolean); continue; }
     let v = fd.get(k);
     if (v === null || v === '') continue;
     if (['order', 'price', 'rating', 'percent', 'minTotal', 'num', 'stock', 'oldPrice', 'freeDeliveryThreshold', 'deliveryFee'].includes(k) && !isNaN(Number(v))) v = Number(v);
@@ -322,5 +359,6 @@ onAuthStateChanged(auth, async (u) => {
   } catch { state.isAdmin = false; }
   if (!state.isAdmin) return noAccess();
   state.col = 'products';
+  await loadRefs();
   await loadCol();
 });
