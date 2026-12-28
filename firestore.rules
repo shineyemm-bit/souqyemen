@@ -48,10 +48,10 @@ service cloud.firestore {
     // Customer profiles
     match /users/{uid} {
       allow read: if isAdmin() || (isSignedIn() && request.auth.uid == uid);
-      allow create: if isSignedIn() && request.auth.uid == uid;
+      allow create: if isSignedIn() && request.auth.uid == uid
+        && request.resource.data.get('walletBalance', 0) == 0;
       allow update: if isAdmin() || (isSignedIn() && request.auth.uid == uid
-        && request.resource.data.get('walletBalance', 0) <= resource.data.get('walletBalance', 0)
-        && request.resource.data.get('walletBalance', 0) >= 0);
+        && request.resource.data.get('walletBalance', 0) == resource.data.get('walletBalance', 0));
       allow delete: if isAdmin();
     }
 
