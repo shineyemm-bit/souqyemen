@@ -561,3 +561,47 @@ body{background:#FDF4EC}
 .brinfo b{font-size:13.5px;font-weight:800}
 .brinfo small{font-size:11.5px;color:var(--muted)}
 .brinfo em{font-style:normal;font-size:11.5px;color:#B4520D;font-weight:700}
+
+/* ================= المحفظة الإلكترونية ================= */
+.payrow{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:13.5px;font-weight:700}
+.payrow .pico{width:34px;height:34px;border-radius:11px;background:#FFF1E4;color:var(--accent);display:grid;place-items:center}
+.walletpanel{display:flex;flex-direction:column;gap:10px;background:#FFF9F4;border:1px solid #FFE1C8;border-radius:20px;padding:12px}
+.walletpanel[hidden]{display:none}
+.wbalrow{display:flex;justify-content:space-between;align-items:center;background:#fff;border:1px solid #FFE6D3;border-radius:14px;padding:11px 13px;font-size:13px;font-weight:700}
+.wbalrow span{display:flex;align-items:center;gap:7px;color:#6B7386}
+.wbalrow b{font-size:16px;color:#B4520D}
+.wuse{display:flex;align-items:center;gap:9px;background:#EAF7EE;border:1px solid #BFE3CB;border-radius:14px;padding:11px 13px;font-size:13px;font-weight:800;color:#14622F}
+.winfo{display:flex;gap:9px;align-items:flex-start;background:#EAF4FD;border:1px solid #CBE2F7;border-radius:14px;padding:10px 12px;color:#14527F}
+.winfo b{display:block;font-size:13px;font-weight:800}
+.winfo small{font-size:11.5px;line-height:1.6;font-weight:500}
+.wtabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.wtab{display:flex;align-items:center;justify-content:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 6px;font-size:12.5px;font-weight:800;color:#6B7386}
+.wtab.on{background:linear-gradient(140deg,#FF8A2B,#F2671B);color:#fff;border-color:transparent}
+.wpane{display:none;flex-direction:column;gap:9px}
+.wpane.on{display:flex}
+.wcard{display:flex;align-items:center;gap:10px;background:#fff;border:1.6px solid #EFE4D8;border-radius:18px;padding:10px 11px;position:relative}
+.wcard:has(input:checked){border-color:var(--accent);background:#FFF6EE;box-shadow:0 8px 20px rgba(243,112,33,.12)}
+.wcard input{position:absolute;opacity:0;pointer-events:none}
+.wlogo{width:44px;height:44px;border-radius:14px;color:#fff;display:grid;place-items:center;font-weight:900;font-size:18px;flex:none}
+.wmeta{flex:1;min-width:0;display:flex;flex-direction:column}
+.wmeta b{font-size:13.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wmeta small{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wacc{display:flex;align-items:center;gap:5px;background:#FFF1E4;color:#B4520D;border-radius:11px;padding:7px 9px;font-size:12px;font-weight:800;white-space:nowrap}
+.wdetails{display:flex;flex-direction:column;gap:6px;margin-top:8px;background:#FFF9F4;border:1px solid #FFE6D3;border-radius:16px;padding:11px}
+.wdetails div{display:flex;justify-content:space-between;gap:8px;font-size:12.5px}
+.wdetails span{color:var(--muted)}
+.rcimg{max-width:120px;border-radius:10px}
+.upl{display:flex;flex-direction:column;gap:6px;font-size:12.5px;font-weight:700;color:#4A5568}
+.upl input{background:#fff;border:1px dashed #F5B98A;border-radius:14px;padding:10px;font-size:12px}
+.rcprev img{max-width:120px;border-radius:12px;border:1px solid #FFE1C8}
+.wallethead{margin:12px 16px 0;background:linear-gradient(135deg,#FF8A2B,#F2671B);border-radius:22px;padding:16px;color:#fff}
+.wwrap{display:flex;flex-direction:column;gap:4px}
+.wwrap small{font-size:12.5px;opacity:.92}
+.wwrap b{font-size:26px;font-weight:900}
+.wtop{margin-top:8px;align-self:flex-start;display:inline-flex;align-items:center;gap:6px;background:#fff;color:#B4520D;border-radius:12px;padding:8px 14px;font-size:12.5px;font-weight:800}
+.walletform{margin-top:12px;background:#fff;border:1px solid #FFE6D3;border-radius:22px;padding:14px 16px}
+.walletform[hidden]{display:none}
+.wftop{display:flex;flex-direction:column;gap:4px;text-align:center}
+.wftop b{font-size:17px;font-weight:900}
+.wftop small{font-size:12px;color:var(--muted)}
+.muteline.small{font-size:11.5px;color:var(--muted);text-align:center}

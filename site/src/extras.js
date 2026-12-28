@@ -71,3 +71,57 @@ export function pageNotifications() {
       ${n.read ? '' : '<i class="ndot"></i>'}</a>`).join('')}</div>`
     : emptyState('لا توجد إشعارات بعد', 'ستصلك هنا تحديثات طلباتكة وطلبات الانضمام.')}`;
 }
+
+/* ================= المحفظة الإلكترونية — تغذية المحفظة ================= */
+import { icon as wIcon } from './icons.js';
+import {
+  state as wState, list as wList, esc as wEsc, money as wMoney, toast as wToast,
+  submitWalletRequest as wSubmitWallet, loadWallet as wLoadWallet, rerender as wRerender
+} from './core.js';
+import { pageHeader as wHeader, emptyState as wEmpty } from './ui.js';
+
+export function pageWallet() {
+  if (!wState.user) return `${wHeader('المحفظة')}${wEmpty('سجّل الدخول لعرض محفظتك')}<div class="center"><a class="btn primary" href="/login" data-link>تسجيل الدخول</a></div>`;
+  const wallets = wList('paymentWallets');
+  const bal = Number(wState.wallet || 0);
+  const byM = (m) => wallets.filter((w) => (w.method || 'purchases') === m);
+  const RS = { pending: 'قيد المراجعة', approved: 'تمت الموافقة', rejected: 'مرفوض' };
+  const ML = { purchases: 'مشتريات', instant: 'فوري', transfer: 'حوالة' };
+  const wcard = (w) => `<label class="wcard">
+      <input type="radio" name="walletId" value="${wEsc(w.id)}"/>
+      <span class="wlogo" style="background:${wEsc(w.color || '#F37021')}">${wEsc(String(w.name || 'م').trim().charAt(0))}</span>
+      <span class="wmeta"><b>${wEsc(w.name || '')}</b><small>${wEsc(w.note || '')}</small></span>
+      <button type="button" class="wacc" data-action="copyacc" data-acc="${wEsc(w.account || '')}">${wIcon('receipt', 14)}<span>${wEsc(w.account || '')}</span></button>
+    </label>`;
+  const pane = (m, body) => `<div class="wpane ${wState.wtab === m ? 'on' : ''}" data-wpane="${m}">${body}</div>`;
+  const reqs = (wState.wreqs || []).map((r) => `<div class="mitem">
+      <span class="mico orange">${wIcon('wallet', 18)}</span>
+      <span class="mt"><b>${wMoney(r.amount)} — ${wEsc(r.walletName || '')}</b>
+        <small>${wEsc(ML[r.method || 'purchases'] || '')} • ${wEsc(RS[r.status] || r.status || '')}</small></span>
+    </div>`).join('');
+  return `${wHeader('المحفظة')}
+  <div class="wallethead">
+    <div class="wwrap">
+      <small>رصيد المحفظة</small>
+      <b>${wMoney(bal)}</b>
+      <button type="button" class="wtop" data-action="wopen">${wIcon('plus', 16)} تغذية المحفظة</button>
+    </div>
+  </div>
+  <form class="form walletform" data-form="wallet" id="wform" hidden>
+    <div class="wftop"><b>تغذية المحفظة</b><small>إضافة رصيد إلى محفظتك عبر بوابات الدفع الإلكترونية المتاحة</small></div>
+    <label>المبلغ المطلوب<input name="amount" type="number" min="1" step="1" required placeholder="مثال: 5000"/></label>
+    <div class="wtabs">
+      <button type="button" class="wtab ${wState.wtab === 'purchases' ? 'on' : ''}" data-wtab="purchases">${wIcon('cart', 15)} مشتريات</button>
+      <button type="button" class="wtab ${wState.wtab === 'instant' ? 'on' : ''}" data-wtab="instant">${wIcon('bolt', 15)} فوري</button>
+      <button type="button" class="wtab ${wState.wtab === 'transfer' ? 'on' : ''}" data-wtab="transfer">${wIcon('receipt', 15)} حوالة</button>
+    </div>
+    ${pane('purchases', `<div class="winfo">${wIcon('info', 17)}<div><b>دفع محافظ إلكترونية (مشتريات)</b><small>ادفع من تطبيق محفظتك عبر «مشتريات» إلى رقم النقطة الظاهر أمامك، ثم ارفع الإشعار بعد تأكيد العملية.</small></div></div>` + (byM('purchases').map(wcard).join('') || wEmpty('لا توجد محافظ بعد')) + `<label>رقم العملية / رقم إشعار الدفع<input name="txref" placeholder="رقم العملية من تطبيق المحفظة"/></label><label class="upl">إرفاق صورة الإشعار<input type="file" accept="image/*" data-receipt/></label><div class="rcprev" id="rcprev"></div>`)}
+    ${pane('instant', `<div class="winfo">${wIcon('bolt', 17)}<div><b>دفع إلكتروني فوري</b><small>اختر المحفظة ثم أدخل كود الشراء الفوري أو رقم هاتف المحفظة لطلب رمز التحقق.</small></div></div>` + (byM('instant').map(wcard).join('') || wEmpty('لا توجد محافظ فورية بعد')) + `<label>رقم هاتف المحفظة<input name="walletPhone" inputmode="tel" placeholder="7xxxxxxxx"/></label><label>كود الشراء الفوري<input name="purchaseCode" inputmode="numeric" placeholder="أدخل كود الشراء (أرقام فقط)"/></label>`)}
+    ${pane('transfer', `<div class="winfo">${wIcon('receipt', 17)}<div><b>حوالة مالية</b><small>حوّل المبلغ إلى الحساب ثم أرفق سند الحوالة ورقم العملية لتأكيد الشحن.</small></div></div>` + (byM('transfer').map(wcard).join('') || wEmpty('لا توجد حسابات حوالة بعد')) + `<label>رقم العملية أو الحوالة / السند<input name="txref" placeholder="أدخل رقم العملية أو الحوالة"/></label><label class="upl">إرفاق سند الحوالة<input type="file" accept="image/*" data-receipt/></label><div class="rcprev" id="rcprev"></div>`)}
+    <label>ملاحظات<input name="note" placeholder="أي تفاصيل إضافية"/></label>
+    <button class="btn primary w100" type="submit">${wIcon('check', 18)} تأكيد الدفع</button>
+    <p class="muteline small">تُضاف الأرصدة إلى محفظتك فور اعتماد الإدارة للعملية، وتصلك إشعارات بذلك.</p>
+  </form>
+  <div class="bhead"><h2>سجل المحفظة</h2></div>
+  <div class="mlist">${reqs || `<p class="muted center" style="padding:14px">لا توجد عمليات بعد</p>`}</div>`;
+}

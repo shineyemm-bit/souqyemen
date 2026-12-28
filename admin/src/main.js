@@ -2,7 +2,7 @@ import './styles.css';
 import { initializeApp } from 'firebase/app';
 import {
   getFirestore, collection, getDocs, addDoc, setDoc, doc, deleteDoc, updateDoc,
-  query, orderBy, where, serverTimestamp, getDoc
+  query, orderBy, where, serverTimestamp, getDoc, increment
 } from 'firebase/firestore';
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'firebase/auth';
 
@@ -36,6 +36,8 @@ const COLLECTIONS = [
   { id: 'values', label: 'قيمنا', icon: '💛', fields: ['num', 'title', 'desc', 'order', 'active'], cols: ['num', 'title', 'order', 'active'] },
   { id: 'faqs', label: 'الأسئلة الشائعة', icon: '❓', fields: ['q', 'a', 'order', 'active'], cols: ['q', 'order', 'active'] },
   { id: 'pages', label: 'الصفحات', icon: '📄', fields: ['title', 'body', 'order', 'active'], cols: ['title', 'order', 'active'] },
+  { id: 'walletRequests', label: 'طلبات تغذية المحفظة', icon: '💰', fields: null, cols: ['userId', 'amount', 'walletName', 'method', 'status'] },
+  { id: 'paymentWallets', label: 'المحافظ الإلكترونية', icon: '📲', fields: ['name', 'account', 'note', 'color', 'logo', 'method', 'order', 'active'], cols: ['name', 'account', 'method', 'order', 'active'] },
   { id: 'orders', label: 'الطلبات', icon: '🧾', fields: null, cols: ['name', 'phone', 'city', 'total', 'status'] },
   { id: 'users', label: 'المستخدمون', icon: '👥', fields: null, cols: ['name', 'email', 'role'] },
   { id: 'applications', label: 'طلبات الانضمام', icon: '📨', fields: null, cols: ['type', 'name', 'phone', 'storeName', 'status'] },
@@ -140,6 +142,7 @@ function renderContent(c) {
   if (state.col === 'settings') return renderSettings(box);
   if (state.col === 'orders') return renderOrders(box);
   if (state.col === 'applications') return renderApplications(box);
+  if (state.col === 'walletRequests') return renderWalletRequests(box);
   const rows = state.docs.filter((d) => (typeof d.order === 'number' && typeof state.edit?.order === 'number' ? true : true));
   box.innerHTML = `<div class="chead">
       <div><h2>${c.icon} ${esc(c.label)}</h2><span class="muted">${state.docs.length} عنصر</span></div>
@@ -340,13 +343,14 @@ async function loadCol() {
     const s = await getDocs(collection(db, state.col));
     state.docs = s.docs.map((d) => ({ ...d.data(), _id: d.id }));
     if (state.col === 'settings') state.docs.sort((a, b) => (a._id === 'main' ? -1 : 1));
-    else if (!['orders', 'users', 'applications', 'notifications'].includes(state.col)) state.docs.sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
-    else if (['orders', 'applications', 'notifications'].includes(state.col)) state.docs.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+    else if (!['orders', 'users', 'applications', 'notifications', 'walletRequests'].includes(state.col)) state.docs.sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
+    else if (['orders', 'applications', 'notifications', 'walletRequests'].includes(state.col)) state.docs.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
   } catch (x) { state.docs = []; toast('تعذر التحميل: ' + x.message); }
   shell();
   if (state.col === 'settings') renderSettings(el('content'));
   else if (state.col === 'orders') renderOrders(el('content'));
   else if (state.col === 'applications') renderApplications(el('content'));
+  else if (state.col === 'walletRequests') renderWalletRequests(el('content'));
   else renderContent(COLLECTIONS.find((x) => x.id === state.col));
 }
 
@@ -362,3 +366,47 @@ onAuthStateChanged(auth, async (u) => {
   await loadRefs();
   await loadCol();
 });
+
+/* ---------------- طلبات تغذية المحفظة ---------------- */
+function renderWalletRequests(box) {
+  const RS = [['pending', 'قيد المراجعة'], ['approved', 'تمت الموافقة'], ['rejected', 'مرفوض']];
+  const ML = { purchases: 'مشتريات', instant: 'فوري', transfer: 'حوالة' };
+  box.innerHTML = `<div class="chead"><div><h2>💰 طلبات تغذية المحفظة</h2><span class="muted">${state.docs.length} طلب — الموافقة تضيف المبلغ إلى رصيد محفظة العميل فوراً</span></div></div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>#</th><th>العميل</th><th>المبلغ</th><th>المحفظة</th><th>الطريقة</th><th>رقم الإيداع</th><th>الكود / الهاتف / الحوالة</th><th>السند</th><th>الحالة</th><th>إجراء</th></tr></thead>
+      <tbody>${state.docs.map((r) => `<tr data-wr="${esc(r._id)}">
+        <td class="id">${esc(r._id.slice(-6).toUpperCase())}</td>
+        <td>${esc(r.userName || r.userEmail || r.userId || '')}</td>
+        <td><b>${esc(r.amount ?? '')}</b></td>
+        <td>${esc(r.walletName || '')}</td>
+        <td>${esc(ML[r.method || 'purchases'] || '')}</td>
+        <td>${esc(r.account || '')}</td>
+        <td>${esc([r.purchaseCode, r.walletPhone, r.txref].filter(Boolean).join(' • ') || '—')}</td>
+        <td>${r.receipt ? `<a href="${esc(r.receipt)}" target="_blank" rel="noopener"><img src="${esc(r.receipt)}" alt="سند" style="height:42px;border-radius:8px"/></a>` : '—'}</td>
+        <td><span class="pill st ${r.status === 'approved' ? 'delivered' : r.status === 'rejected' ? 'cancelled' : 'pending'}">${esc((RS.find((x) => x[0] === r.status) || ['', r.status])[1])}</span></td>
+        <td class="acts">
+          ${r.status !== 'approved' ? `<button data-wok="${esc(r._id)}">موافقة</button>` : ''}
+          ${r.status !== 'rejected' ? `<button data-wno="${esc(r._id)}" class="danger">رفض</button>` : ''}
+        </td>
+      </tr>`).join('') || `<tr><td colspan="10" class="muted center">لا توجد طلبات تغذية</td></tr>`}</tbody>
+    </table></div>`;
+  const notify = (userId, title, body) => addDoc(collection(db, 'notifications'), { userId, title, body, link: '/wallet', type: 'wallet', read: false, createdAt: serverTimestamp() });
+  box.querySelectorAll('[data-wok]').forEach((b) => b.addEventListener('click', async () => {
+    const r = state.docs.find((x) => x._id === b.dataset.wok); if (!r) return;
+    try {
+      await setDoc(doc(db, 'users', r.userId), { walletBalance: increment(Number(r.amount) || 0), updatedAt: serverTimestamp() }, { merge: true });
+      await updateDoc(doc(db, 'walletRequests', r._id), { status: 'approved', decidedAt: serverTimestamp() });
+      await notify(r.userId, 'تم شحن محفظتك ✓', `أُضيف ${r.amount} إلى رصيدك عبر ${r.walletName || ''}.`);
+      toast('تمت الموافقة وإضافة الرصيد');
+      await loadCol();
+    } catch (x) { toast('فشل: ' + x.message); }
+  }));
+  box.querySelectorAll('[data-wno]').forEach((b) => b.addEventListener('click', async () => {
+    const r = state.docs.find((x) => x._id === b.dataset.wno);
+    try {
+      await updateDoc(doc(db, 'walletRequests', b.dataset.wno), { status: 'rejected', decidedAt: serverTimestamp() });
+      if (r) await notify(r.userId, 'تم رفض طلب تغذية المحفظة', 'يمكنك إعادة المحاولة بمعلومات صحيحة.');
+      toast('تم الرفض'); await loadCol();
+    } catch (x) { toast('فشل: ' + x.message); }
+  }));
+}

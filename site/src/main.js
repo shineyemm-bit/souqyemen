@@ -3,7 +3,7 @@ import {
   addToCart, setQty, toggleFav, submitOrder, cancelOrder,
   saveAddress, submitApplication, loadNotifs, loadProfile, loadApplications, markRead, toggleFollow, loadFollows,
   markAllRead, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword,
-  signOut, updateProfile, settings, esc, save, deleteProduct, saveProduct, saveStore, all
+  signOut, updateProfile, settings, esc, save, deleteProduct, saveProduct, saveStore, all, loadWallet, submitWalletRequest
 } from './core.js';
 import { bottomNav, drawer, fabs, emptyState } from './ui.js';
 import { pageHome } from './home.js';
@@ -12,7 +12,7 @@ import {
   pageCart, pageCheckout, pageOrders, pageOrder, pageFavorites, pageOffers, pageTrend, pageAccount,
   pageAddress, pageSettings, pageAuth, pageContent, backHome
 } from './pages.js';
-import { pageJoin, pageNotifications } from './extras.js';
+import { pageJoin, pageNotifications, pageWallet } from './extras.js';
 import { pageMerchant, pageMerchantProduct, pageMerchantStore, compressImage } from './merchant.js';
 
 /* ---------- routing ---------- */
@@ -47,6 +47,7 @@ function body() {
       if (seg[1] === 'edit') return pageMerchantProduct(seg[2]);
       if (seg[1] === 'store') return pageMerchantStore();
       return pageMerchant();
+    case 'wallet': return pageWallet();
     case 'p': return pageContent(seg[1]);
     default: return emptyState('الصفحة غير موجودة') + backHome();
   }
@@ -181,6 +182,8 @@ async function handleAction(a, act, e) {
       state.zone = state.zone === act.dataset.id ? '' : act.dataset.id;
       save('sy_zone', state.zone); state.zoneOpen = false; rerender(); break;
     }
+    case 'copyacc': { e.preventDefault(); const acc = act.dataset.acc || ''; try { await navigator.clipboard.writeText(acc); toast('تم نسخ رقم المحفظة: ' + acc); } catch { toast('رقم المحفظة: ' + acc); } break; }
+    case 'wopen': { e.preventDefault(); const wf = document.getElementById('wform'); if (wf) { wf.hidden = !wf.hidden; if (!wf.hidden) wf.scrollIntoView({ behavior: 'smooth', block: 'start' }); } break; }
     case 'loc': state.cityOpen = !state.cityOpen; state.zoneOpen = false; rerender(); break;
     case 'zone': state.zoneOpen = !state.zoneOpen; state.cityOpen = false; rerender(); break;
   }
@@ -228,6 +231,33 @@ document.addEventListener('change', (e) => {
   target.innerHTML = `<option value="">— بدون —</option>` + opts.map((r) => `<option value="${esc(r[0])}">${esc(r[1])}</option>`).join('');
 });
 
+/* تبويبات المحافظ (مشتريات / فوري / حوالة) بدون إعادة رسم */
+document.addEventListener('click', (e) => {
+  const t = e.target.closest ? e.target.closest('[data-wtab]') : null; if (!t) return;
+  const box = t.closest('form') || t.closest('.walletpanel'); if (!box) return;
+  const k = t.dataset.wtab;
+  t.parentElement.querySelectorAll('[data-wtab]').forEach((b) => b.classList.toggle('on', b === t));
+  box.querySelectorAll('[data-wpane]').forEach((p) => p.classList.toggle('on', p.dataset.wpane === k));
+});
+
+/* إظهار لوحة المحافظ عند اختيار «محفظة إلكترونية» + إرفاق سند الحوالة */
+document.addEventListener('change', (e) => {
+  const t = e.target;
+  if (t && t.name === 'payment') {
+    const f = t.closest('form'); const pnl = f && f.querySelector('.walletpanel');
+    if (pnl) pnl.hidden = t.value !== 'محفظة إلكترونية';
+  }
+  if (t && t.matches && t.matches('[data-receipt]')) {
+    const file = t.files && t.files[0]; if (!file) return;
+    compressImage(file, 900, 0.7).then((src) => {
+      state.receipt = src;
+      const pv = document.getElementById('rcprev');
+      if (pv) pv.innerHTML = `<img src="${src}" alt="سند الحوالة"/>`;
+      toast('تم إرفاق السند ✓');
+    }).catch(() => toast('تعذّر معالجة الصورة'));
+  }
+});
+
 const auth = () => window.__auth;
 
 document.addEventListener('submit', async (e) => {
@@ -267,6 +297,13 @@ document.addEventListener('submit', async (e) => {
       const wasNew = await submitApplication(String(fd.get('type') || 'store'), f);
       await Promise.all([loadNotifs(), loadApplications()]);
       toast('تم إرسال الطلب إلى الإدارة ✓');
+      rerender();
+    } else if (kind === 'wallet') {
+      if (!state.user) return navigate('/login');
+      try { await submitWalletRequest(f); } catch (x2) { return toast(x2.code === 'wallet/amount' ? 'أدخل مبلغاً صحيحاً' : x2.code === 'wallet/choose' ? 'اختر المحفظة أولاً' : ('تعذّر الإرسال: ' + x2.message)); }
+      toast('تم إرسال طلب تغذية المحفظة — بانتظار اعتماد الإدارة ✓');
+      state.receipt = ''; state.wtab = 'purchases';
+      await loadWallet();
       rerender();
     } else if (kind === 'product') {
       if (!state.user) return navigate('/login');
@@ -333,12 +370,13 @@ window.addEventListener('error', (e) => {
   onAuthStateChanged(core.auth, async (u) => {
     state.user = u;
     await checkAdmin(u);
-    await Promise.all([loadOrders(), loadNotifs(), loadProfile(), loadApplications(), loadFollows()]);
+    await Promise.all([loadOrders(), loadNotifs(), loadProfile(), loadApplications(), loadFollows(), loadWallet()]);
     try { await loadData(); } catch (e) {}
     if (state.ready) render();
   });
   checkAdmin(core.auth.currentUser || null);
   try { await loadData(); } catch (e) { console.warn(e); }
+  try { if (core.auth.currentUser) await loadWallet(); } catch (e) {}
   state.ready = true;
   state.route = parseRoute();
   render();

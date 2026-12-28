@@ -12,6 +12,7 @@ const STATUS = {
   pending: 'قيد المراجعة', confirmed: 'تم التأكيد', preparing: 'قيد التجهيز',
   delivering: 'في الطريق', delivered: 'تم التوصيل', cancelled: 'ملغي'
 };
+const PAYSTAT = { paid: 'مدفوع', awaiting_review: 'بانتظار مراجعة الدفع', unpaid: 'غير مدفوع' };
 const STATUS_ICON = {
   pending: 'pending', confirmed: 'confirmed', preparing: 'preparing', delivering: 'on_the_way', delivered: 'check', cancelled: 'cancel'
 };
@@ -266,6 +267,18 @@ export function pageCheckout() {
   if (!state.cart.length) return `${pageHeader('إتمام الطلب')}${emptyState('السلة فارغة')}`;
   const s = settings() || {};
   const addr = state.address || {};
+  const pays = s.payments || ['الدفع عند الاستلام'];
+  const wallets = list('paymentWallets');
+  const bal = Number(state.wallet || 0), tot = cartTotal();
+  const byM = (m) => wallets.filter((w) => (w.method || 'purchases') === m);
+  const PICO = { 'الدفع عند الاستلام': 'truck', 'محفظة إلكترونية': 'wallet', 'فيزا': 'wallet', 'ماستركارد': 'wallet', 'أبل باي': 'phone' };
+  const wcard = (w) => `<label class="wcard">
+      <input type="radio" name="walletId" value="${esc(w.id)}"/>
+      <span class="wlogo" style="background:${esc(w.color || '#F37021')}">${esc(String(w.name || 'م').trim().charAt(0))}</span>
+      <span class="wmeta"><b>${esc(w.name || '')}</b><small>${esc(w.note || '')}</small></span>
+      <button type="button" class="wacc" data-action="copyacc" data-acc="${esc(w.account || '')}">${icon('receipt', 14)}<span>${esc(w.account || '')}</span></button>
+    </label>`;
+  const pane = (m, body) => `<div class="wpane ${state.wtab === m ? 'on' : ''}" data-wpane="${m}">${body}</div>`;
   return `${pageHeader('إتمام الطلب')}
   <form class="form padtop" data-form="order">
     <label>الاسم الكامل<input name="name" required value="${esc(addr.name || (state.user.displayName || ''))}"/></label>
@@ -274,9 +287,23 @@ export function pageCheckout() {
     <label>العنوان التفصيلي<textarea name="address" rows="2" required>${esc(addr.address || '')}</textarea></label>
     <label>ملاحظات الطلب<textarea name="note" rows="2" placeholder="أي تفاصيل إضافية"></textarea></label>
     <fieldset class="pay"><legend>طريقة الدفع</legend>
-      ${(s.payments || ['الدفع عند الاستلام']).map((p, i) => `<label class="radio"><input type="radio" name="payment" value="${esc(p)}" ${i === 0 ? 'checked' : ''}/><span>${esc(p)}</span></label>`).join('')}
+      ${pays.map((p, i) => `<label class="radio payrow"><input type="radio" name="payment" value="${esc(p)}" ${i === 0 ? 'checked' : ''}/>
+        <span class="pico">${icon(PICO[p] || 'wallet', 18)}</span><span>${esc(p)}</span></label>`).join('')}
     </fieldset>
-    <div class="summary flat"><div><span>الإجمالي (${cartCount()} عنصر)</span><b>${money(cartTotal())}</b></div>
+    <div class="walletpanel" hidden>
+      <div class="wbalrow"><span>${icon('wallet', 16)} رصيد المحفظة</span><b>${money(bal)}</b></div>
+      ${bal >= tot && tot > 0 ? `<label class="wuse"><input type="radio" name="walletPay" value="balance"/><span>الدفع من رصيدي (${money(bal)})</span></label>` : `<a class="wuse" href="/wallet" data-link>${icon('plus', 15)} رصيدك غير كافٍ — تغذية المحفظة</a>`}
+      <div class="winfo">${icon('info', 17)}<div><b>دفع محافظ إلكترونية (مشتريات)</b><small>ادفع من تطبيق محفظتك عبر «مشتريات» إلى رقم النقطة الظاهر أمامك ثم ارفع الإشعار بعد تأكيد الطلب، أو اختر «فوري» وأدخل كود الشراء.</small></div></div>
+      <div class="wtabs">
+        <button type="button" class="wtab ${state.wtab === 'purchases' ? 'on' : ''}" data-wtab="purchases">${icon('cart', 15)} مشتريات</button>
+        <button type="button" class="wtab ${state.wtab === 'instant' ? 'on' : ''}" data-wtab="instant">${icon('bolt', 15)} فوري</button>
+        <button type="button" class="wtab ${state.wtab === 'transfer' ? 'on' : ''}" data-wtab="transfer">${icon('receipt', 15)} حوالة</button>
+      </div>
+      ${pane('purchases', byM('purchases').map(wcard).join('') || emptyState('لا توجد محافظ مشتريات بعد'))}
+      ${pane('instant', (byM('instant').map(wcard).join('') || emptyState('لا توجد محافظ فورية بعد')) + `<label>رقم هاتف المحفظة<input name="walletPhone" inputmode="tel" placeholder="7xxxxxxxx"/></label><label>كود الشراء الفوري<input name="purchaseCode" inputmode="numeric" placeholder="أدخل كود الشراء (أرقام فقط)"/></label>`)}
+      ${pane('transfer', (byM('transfer').map(wcard).join('') || emptyState('لا توجد حسابات حوالة بعد')) + `<label>رقم العملية / الحوالة<input name="txref" placeholder="رقم الحوالة أو السند"/></label><label class="upl">إرفاق سند الحوالة<input type="file" accept="image/*" data-receipt/></label><div class="rcprev" id="rcprev"></div>`)}
+    </div>
+    <div class="summary flat"><div><span>الإجمالي (${cartCount()} عنصر)</span><b>${money(tot)}</b></div>
       <button class="btn primary" type="submit">${icon('check', 18)} تأكيد الطلب</button></div>
   </form>`;
 }
@@ -305,6 +332,15 @@ export function pageOrder(id) {
     <p class="muteline">${icon('pin', 15)} ${esc(o.city || '')} — ${esc(o.address || '')}</p>
     <p class="muteline">${icon('phone', 15)} ${esc(o.phone || '')}</p>
     <p class="muteline">${icon('wallet', 15)} ${esc(o.payment || '')}${o.note ? ` • ${esc(o.note)}` : ''}</p>
+    ${(o.walletName || o.paymentStatus) ? `<div class="wdetails">
+      ${o.walletName ? `<div><span>المحفظة</span><b>${esc(o.walletName)}</b></div>` : ''}
+      ${o.walletAccount ? `<div><span>رقم الإيداع</span><b>${esc(o.walletAccount)}</b></div>` : ''}
+      ${o.purchaseCode ? `<div><span>كود الشراء</span><b>${esc(o.purchaseCode)}</b></div>` : ''}
+      ${o.walletPhone ? `<div><span>هاتف المحفظة</span><b>${esc(o.walletPhone)}</b></div>` : ''}
+      ${o.txref ? `<div><span>رقم الحوالة</span><b>${esc(o.txref)}</b></div>` : ''}
+      ${o.receipt ? `<div><span>سند الحوالة</span><img class="rcimg" src="${esc(o.receipt)}" alt="سند"/></div>` : ''}
+      ${o.paymentStatus ? `<div><span>حالة الدفع</span><b>${esc(PAYSTAT[o.paymentStatus] || o.paymentStatus)}</b></div>` : ''}
+    </div>` : ''}
     ${o.status === 'pending' ? `<button class="btn ghost w100" data-action="cancel-order" data-id="${esc(o._id)}">${icon('x', 16)} إلغاء الطلب</button>` : ''}
   </div>`;
 }
@@ -345,7 +381,7 @@ export function pageAccount() {
       </div>
     </div>
     <div class="acctbody">
-      ${rows([{ href: '/cart', icon: 'cart', t: 'سلاتي', tone: 'pink' }, { href: '/orders', icon: 'receipt', t: 'طلباتي', tone: 'orange' }, { href: '/notifications', icon: 'bell', t: 'الإشعارات', tone: 'blue' }])}
+      ${rows([{ href: '/cart', icon: 'cart', t: 'سلاتي', tone: 'pink' }, { href: '/orders', icon: 'receipt', t: 'طلباتي', tone: 'orange' }, { href: '/wallet', icon: 'wallet', t: `المحفظة — ${money(state.wallet || 0)}`, tone: 'green' }, { href: '/notifications', icon: 'bell', t: 'الإشعارات', tone: 'blue' }])}
       <h4>المعلومات الأساسية</h4>
       ${rows([{ href: '/address', icon: 'pin', t: 'عنواني', tone: 'orange' }, { href: '/settings', icon: 'settings', t: 'إعدادات', tone: 'violet' }])}
       <h4>الأرباح</h4>

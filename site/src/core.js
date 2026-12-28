@@ -14,7 +14,7 @@ export const app = initializeApp(firebaseConfig);
 export const db = getFirestore(app);
 export const auth = getAuth(app);
 
-export const COLLECTIONS = ['settings', 'doors', 'categories', 'subCategories', 'stores', 'branches', 'products',
+export const COLLECTIONS = ['settings', 'doors', 'categories', 'subCategories', 'stores', 'branches', 'paymentWallets', 'products',
   'banners', 'offers', 'navItems', 'homeSections', 'faqs', 'features', 'steps', 'values', 'pages'];
 
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
@@ -29,7 +29,8 @@ export const state = {
   data: {}, cart: load('sy_cart', []), fav: load('sy_fav', []),
   user: null, isAdmin: false, orders: [], notifs: [], apps: [], follows: [], storeTab: 'all', submitting: false,
   address: null, city: load('sy_city', '') || '', zone: load('sy_zone', ''),
-  route: parseRoute(), ready: false, drawer: false, doorId: load('sy_door', ''), tab: 'products'
+  route: parseRoute(), ready: false, drawer: false, doorId: load('sy_door', ''), tab: 'products',
+  wallet: 0, wreqs: [], wtab: 'purchases', receipt: ''
 };
 
 export function navigate(p) {
@@ -185,13 +186,32 @@ export async function submitOrder(form) {
     const p = find('products', l.id) || {};
     return { id: l.id, name: p.name || '', price: Number(p.price) || 0, qty: l.qty, unit: p.unit || '' };
   });
-  const ref = await addDoc(collection(db, 'orders'), {
+  const total = cartTotal();
+  const pay = String(fd.get('payment') || '');
+  const useBal = pay === 'محفظة إلكترونية' && String(fd.get('walletPay') || '') === 'balance';
+  const wId = String(fd.get('walletId') || '');
+  const w = wId ? find('paymentWallets', wId) : null;
+  if (useBal && Number(state.wallet || 0) < total) throw Object.assign(new Error('رصيد المحفظة غير كافٍ'), { code: 'wallet/insufficient' });
+  if (pay === 'محفظة إلكترونية' && !useBal && !w) throw Object.assign(new Error('اختر محفظة أولاً'), { code: 'wallet/choose' });
+  const payload = {
     userId: state.user.uid, userName: state.user.displayName || '', userEmail: state.user.email || '',
     name: fd.get('name') || '', phone: fd.get('phone') || '', city: fd.get('city') || '',
-    address: fd.get('address') || '', note: fd.get('note') || '', payment: fd.get('payment') || '',
-    items, total: cartTotal(), currency: currency(), status: 'pending', createdAt: serverTimestamp()
+    address: fd.get('address') || '', note: fd.get('note') || '', payment: pay,
+    items, total, currency: currency(), status: 'pending', createdAt: serverTimestamp()
+  };
+  if (useBal) Object.assign(payload, { paidByWallet: true, walletPay: 'balance', paymentStatus: 'paid', walletName: 'رصيد المحفظة' });
+  if (w && !useBal) Object.assign(payload, {
+    walletId: w.id, walletName: w.name, walletAccount: w.account || '', walletMethod: w.method || 'purchases',
+    purchaseCode: String(fd.get('purchaseCode') || ''), walletPhone: String(fd.get('walletPhone') || ''),
+    txref: String(fd.get('txref') || ''), receipt: state.receipt || '', paymentStatus: 'awaiting_review'
   });
-  state.cart = []; save('sy_cart', state.cart);
+  const ref = await addDoc(collection(db, 'orders'), payload);
+  if (useBal) {
+    const left = Number(state.wallet || 0) - total;
+    await setDoc(doc(db, 'users', state.user.uid), { walletBalance: left, updatedAt: serverTimestamp() }, { merge: true });
+    state.wallet = left;
+  }
+  state.cart = []; state.receipt = ''; save('sy_cart', state.cart);
   await loadOrders();
   return ref.id;
 }
@@ -289,3 +309,46 @@ export async function deleteProduct(id) { await deleteDoc(doc(db, 'products', id
 export async function saveStore(id, data) { await updateDoc(doc(db, 'stores', id), { ...data, updatedAt: serverTimestamp() }); }
 
 export { onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, updateProfile };
+
+/* ================= المحفظة الإلكترونية ================= */
+export const walletBalance = () => Number(state.wallet || 0);
+export async function loadWallet() {
+  if (!state.user) { state.wallet = 0; state.wreqs = []; return; }
+  try {
+    const u = await getDoc(doc(db, 'users', state.user.uid));
+    if (u.exists()) {
+      const d = u.data();
+      state.wallet = Number(d.walletBalance || 0);
+      if (d.address && !state.address) state.address = d.address;
+    }
+  } catch (e) { console.warn('wallet', e.message); }
+  try {
+    const sd = await getDocs(query(collection(db, 'walletRequests'), where('userId', '==', state.user.uid)));
+    state.wreqs = sd.docs.map((x) => ({ ...x.data(), _id: x.id }))
+      .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+  } catch (e) { state.wreqs = []; }
+}
+export async function submitWalletRequest(form) {
+  const fd = new FormData(form);
+  const amount = Number(fd.get('amount'));
+  if (!amount || amount <= 0) throw Object.assign(new Error('مبلغ غير صالح'), { code: 'wallet/amount' });
+  const wId = String(fd.get('walletId') || '');
+  const w = wId ? find('paymentWallets', wId) : null;
+  if (!w) throw Object.assign(new Error('اختر المحفظة'), { code: 'wallet/choose' });
+  const data = {
+    userId: state.user.uid, userName: state.user.displayName || '', userEmail: state.user.email || '',
+    amount, walletId: w.id, walletName: w.name, account: w.account || '', method: w.method || 'purchases',
+    purchaseCode: String(fd.get('purchaseCode') || ''), walletPhone: String(fd.get('walletPhone') || ''),
+    txref: String(fd.get('txref') || ''), receipt: state.receipt || '', note: String(fd.get('note') || ''),
+    status: 'pending', createdAt: serverTimestamp()
+  };
+  await addDoc(collection(db, 'walletRequests'), data);
+  try {
+    await addDoc(collection(db, 'notifications'), {
+      userId: 'admin', title: 'طلب تغذية محفظة',
+      body: `${state.user.displayName || state.user.email} طلب شحن ${amount} ${currency()} عبر ${w.name}`,
+      link: 'walletRequests', type: 'wallet', read: false, createdAt: serverTimestamp()
+    });
+  } catch {}
+  await loadWallet();
+}
