@@ -605,3 +605,20 @@ body{background:#FDF4EC}
 .wftop b{font-size:17px;font-weight:900}
 .wftop small{font-size:12px;color:var(--muted)}
 .muteline.small{font-size:11.5px;color:var(--muted);text-align:center}
+
+/* ===== المتاجر القريبة (الموقع الجغرافي) ===== */
+.sdist{font-style:normal;display:inline-flex;align-items:center;gap:3px;background:#FFF1E4;color:#B4520D;border:1px solid #FFDFC6;border-radius:99px;padding:1px 7px;font-size:11px;font-weight:800;margin-inline-start:6px}
+.geoask{display:flex;align-items:center;gap:10px;width:100%;text-align:start;border:1px dashed #FFC89E;background:linear-gradient(120deg,#FFF7F0,#FFF1E4);border-radius:16px;padding:12px 14px;color:#8A4B15;margin-bottom:10px}
+.geoask span{flex:1;display:grid;gap:2px}
+.geoask b{font-size:13.5px;color:#7A3F0C}
+.geoask small{font-size:11.5px;color:#9C7B5A}
+.geoline{display:flex;align-items:center;gap:6px;font-size:12px;color:#047857;background:#ECFAF2;border:1px solid #CDEEDC;border-radius:12px;padding:8px 12px;margin-bottom:10px;font-weight:700}
+.geopanel{background:linear-gradient(135deg,#FFF7F0,#FFF1E4);border:1px solid #FFDFC6;border-radius:18px;padding:14px;margin:10px 12px 0;display:grid;gap:10px}
+.geopanel.on{background:linear-gradient(135deg,#F1FAF5,#E8F6EE);border-color:#CDEEDC}
+.gp-t{display:flex;gap:10px;align-items:flex-start;color:#8A4B15}
+.geopanel.on .gp-t{color:#0B6B45}
+.gp-t div{display:grid;gap:3px}
+.gp-t b{font-size:14px}
+.gp-t small{font-size:12px;color:#8C7A68;line-height:1.6}
+.gp-acts{display:flex;gap:8px;flex-wrap:wrap}
+.geo-cities{margin-top:10px}

@@ -1,5 +1,6 @@
 import { icon } from './icons.js';
 import { state, list, find, settings, esc, money, discount } from './core.js';
+import { rankedStores, fmtDist } from './geo.js';
 import {
   homeHeader, locRow, searchBar, doorChips, productCard, categoryTile, offerCard, storeCard,
   emptyState, apkImg, apkSvg
@@ -86,13 +87,16 @@ function storesRow() {
 }
 
 function nearbyStrip() {
+  const allStores = list('stores');
+  if (!allStores.length) return '';
+  const ranked = rankedStores(allStores).slice(0, 5);
+  const hasGeo = !!state.geo;
   return `<section class="block">
     <div class="bhead"><h2>${apkImg('store_location_icon', 18)} المتاجر القريبة</h2><a href="/stores" data-link>عرض الكل</a></div>
-    <a class="nearby" href="/stores" data-link>
-      <img src="/apk/image/nearby_stores_full_bg.png" alt="" loading="lazy"/>
-      <span class="nearby-t">اكتشف المتاجر القريبة منك</span>
-      <span class="nearby-b">تسوّق من أقرب المتاجر خلال دقائق ${icon('arrowR', 14)}</span>
-    </a>
+    ${!hasGeo ? `<button class="geoask" data-action="geo">${icon('pin', 18)}
+      <span><b>حدّد موقعك لعرض الأقرب إليك</b><small>${state.geoStatus === 'denied' ? 'تم رفض الإذن — اختر مدينتك من زر الموقع بالأعلى' : 'نستخدم موقعك فقط لترتيب المتاجر حسب المسافة'}</small></span>
+      ${icon('arrowL', 16)}</button>` : `<div class="geoline">${icon('pin', 14)} مرتبة حسب مسافتك الفعلية ${icon('check', 13)}</div>`}
+    <div class="scards">${ranked.map((r) => storeCard(r.s, r.dist)).join('')}</div>
   </section>`;
 }
 

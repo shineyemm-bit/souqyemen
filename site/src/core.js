@@ -3,7 +3,7 @@ import { firebaseConfig } from './firebase.js';
 import { initializeApp } from 'firebase/app';
 import {
   getFirestore, collection, getDocs, doc, getDoc, addDoc, updateDoc, setDoc,
-  query, where, serverTimestamp, deleteDoc, getCountFromServer
+  query, where, serverTimestamp, deleteDoc, getCountFromServer, onSnapshot
 } from 'firebase/firestore';
 import {
   getAuth, onAuthStateChanged, createUserWithEmailAndPassword,
@@ -30,7 +30,8 @@ export const state = {
   user: null, isAdmin: false, orders: [], notifs: [], apps: [], follows: [], storeTab: 'all', submitting: false,
   address: null, city: load('sy_city', '') || '', zone: load('sy_zone', ''),
   route: parseRoute(), ready: false, drawer: false, doorId: load('sy_door', ''), tab: 'products',
-  wallet: 0, wreqs: [], wtab: 'purchases', receipt: ''
+  wallet: 0, wreqs: [], wtab: 'purchases', receipt: '',
+  geo: load('sy_geo', null), geoStatus: load('sy_geo_status', 'idle'), geoOpen: false
 };
 
 export function navigate(p) {
@@ -105,6 +106,35 @@ export async function loadData() {
   }));
   state.data = d;
   try { if (Object.keys(d).some((k) => d[k] && d[k].length)) localStorage.setItem('sy_snapshot', JSON.stringify(d)); } catch {}
+}
+/* ---------- تحديث حيّ من Firestore: أي تعديل من لوحة الإدارة ينعكس فوراً بلا إعادة تحميل ---------- */
+let _subs = [];
+let _snapTimer = null, _snapPending = false;
+function _scheduleRender() {
+  clearTimeout(_snapTimer);
+  _snapTimer = setTimeout(() => {
+    const a = document.activeElement;
+    if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) { _snapPending = true; return; }
+    rerender();
+  }, 220);
+}
+if (typeof document !== 'undefined') {
+  document.addEventListener('focusout', () => { if (_snapPending) { _snapPending = false; _scheduleRender(); } });
+}
+export function subscribeData() {
+  if (_subs.length) return;
+  COLLECTIONS.forEach((c) => {
+    try {
+      const un = onSnapshot(collection(db, c), (snap) => {
+        const first = !state.data[c] || !state.data[c].length;
+        state.data = { ...state.data, [c]: snap.docs.map((x) => ({ ...x.data(), _id: x.id })) };
+        if (first) return;                       // أول تحميل لا يحتاج إعادة رسم
+        try { localStorage.setItem('sy_snapshot', JSON.stringify(state.data)); } catch {}
+        _scheduleRender();
+      }, (e) => console.warn('live', c, e.message));
+      _subs.push(un);
+    } catch (e) { console.warn('subscribe', c, e.message); }
+  });
 }
 export async function loadStatic() {
   try {

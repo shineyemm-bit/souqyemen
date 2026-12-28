@@ -1,6 +1,7 @@
 import { icon } from './icons.js';
 import { APK_ICONS } from './apkicons.js';
 import { state, list, all, find, settings, esc, money, discount, cartCount, unreadCount } from './core.js';
+import { fmtDist } from './geo.js';
 
 const APK = '/apk';
 
@@ -152,14 +153,15 @@ export function offerCard(o) {
   </a>`;
 }
 
-/* بطاقة متجر مع زر متابعة اختياري */
-export function storeCard(st) {
+/* بطاقة متجر مع زر متابعة اختياري + المسافة عند تحديد الموقع */
+export function storeCard(st, dist) {
   const following = (state.follows || []).includes(st.id);
+  const d = dist != null && isFinite(dist) ? `<i class="sdist">${icon('pin', 11)} ${esc(fmtDist(dist))}</i>` : '';
   return `<div class="scard">
     <a class="scard-main" href="/store/${st.id}" data-link>
       <span class="slogo">${st.logo ? `<img src="${esc(st.logo)}" alt="${esc(st.name)}"/>` : icon(st.icon || 'store', 26)}</span>
       <span class="sinfo"><b>${esc(st.name)}</b><small>${esc(st.desc || st.category || '')}</small>
-        ${st.rating ? `<em>★ ${esc(st.rating)} • ${esc(st.deliveryTime || '30-60 دقيقة')}</em>` : ''}</span>
+        <em>★ ${esc(st.rating || '0.0')} • ${esc(st.deliveryTime || '30-60 دقيقة')}${d}</em></span>
     </a>
     <button class="followbtn ${following ? 'on' : ''}" data-action="follow" data-id="${st.id}" aria-label="متابعة ${esc(st.name)}">${following ? 'متابَع ✓' : '+ متابعة'}</button>
   </div>`;

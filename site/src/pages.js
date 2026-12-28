@@ -7,6 +7,7 @@ import {
   pageHeader, searchBar, doorChips, productCard, categoryTile, subTile, storeCard,
   emptyState, offerCard, logo, apkImg, mask, apkSvg
 } from './ui.js';
+import { rankedStores, fmtDist } from './geo.js';
 
 const STATUS = {
   pending: 'قيد المراجعة', confirmed: 'تم التأكيد', preparing: 'قيد التجهيز',
@@ -168,8 +169,22 @@ export function pageSearch() {
 /* ================= المتاجر ================= */
 export function pageStores() {
   const stores = list('stores');
+  const ranked = rankedStores(stores);
+  const granted = !!state.geo;
+  const denied = state.geoStatus === 'denied' || state.geoStatus === 'error' || state.geoStatus === 'unsupported';
+  const cities = [...new Set(stores.map((s) => s.city).filter(Boolean))];
+  const withDist = ranked.filter((r) => r.dist != null);
   return `${pageHeader('المتاجر القريبة')}
-  ${stores.length ? `<div class="scards padtop">${stores.map(storeCard).join('')}</div>`
+  <div class="geopanel ${granted ? 'on' : ''}">
+    ${granted
+      ? `<div class="gp-t">${icon('pin', 20)}<div><b>موقعك مُحدَّد — المتاجر مرتّبة بالأقرب إليك</b><small>${withDist.length} متجر بإحداثيات • ${cities.length} مدينة</small></div></div>
+         <div class="gp-acts"><button class="btn ghost sm" data-action="geo">تحديث الموقع</button><button class="btn ghost sm" data-action="geoclear">إيقاف الموقع</button></div>`
+      : `<div class="gp-t">${icon('pin', 20)}<div><b>${denied ? 'لم نتمكن من الوصول لموقعك' : 'اعرض المتاجر الأقرب إليك'}</b>
+           <small>${denied ? 'اسمح بالموقع من إعدادات المتصفح، أو اختر مدينتك بالأسفل وسنرتّب المتاجر حسب مدينتك.' : 'سيطلب المتصفح إذن الموقع مرة واحدة، ويُستخدم فقط لترتيب المتاجر حسب المسافة.'}</small></div></div>
+         <div class="gp-acts"><button class="btn primary sm" data-action="geo">${icon('pin', 16)} استخدم موقعي</button></div>`}
+  </div>
+  ${cities.length ? `<div class="pickbar geo-cities">${cities.map((c) => `<button class="chip ${state.city === c ? 'on' : ''}" data-action="citypick" data-id="${esc(c)}">${icon('pin', 12)} ${esc(c)}</button>`).join('')}${state.city ? `<button class="chip" data-action="citypick" data-id="">كل المدن</button>` : ''}</div>` : ''}
+  ${stores.length ? `<div class="scards padtop">${ranked.map((r) => storeCard(r.s, r.dist)).join('')}</div>`
     : `<div class="padtop">${emptyState('لم تُضف متاجر بعد', 'أضف المتاجر من لوحة الإدارة لتظهر هنا.')}</div>`}`;
 }
 export function pageStore(id) {

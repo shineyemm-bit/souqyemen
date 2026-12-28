@@ -3,8 +3,9 @@ import {
   addToCart, setQty, toggleFav, submitOrder, cancelOrder,
   saveAddress, submitApplication, loadNotifs, loadProfile, loadApplications, markRead, toggleFollow, loadFollows,
   markAllRead, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword,
-  signOut, updateProfile, settings, esc, save, deleteProduct, saveProduct, saveStore, all, loadWallet, submitWalletRequest
+  signOut, updateProfile, settings, esc, save, deleteProduct, saveProduct, saveStore, all, loadWallet, submitWalletRequest, subscribeData
 } from './core.js';
+import { requestGeo, clearGeo } from './geo.js';
 import { bottomNav, drawer, fabs, emptyState } from './ui.js';
 import { pageHome } from './home.js';
 import {
@@ -186,6 +187,8 @@ async function handleAction(a, act, e) {
     case 'wopen': { e.preventDefault(); const wf = document.getElementById('wform'); if (wf) { wf.hidden = !wf.hidden; if (!wf.hidden) wf.scrollIntoView({ behavior: 'smooth', block: 'start' }); } break; }
     case 'loc': state.cityOpen = !state.cityOpen; state.zoneOpen = false; rerender(); break;
     case 'zone': state.zoneOpen = !state.zoneOpen; state.cityOpen = false; rerender(); break;
+    case 'geo': await requestGeo(); break;
+    case 'geoclear': clearGeo(); break;
   }
 }
 
@@ -380,4 +383,5 @@ window.addEventListener('error', (e) => {
   state.ready = true;
   state.route = parseRoute();
   render();
+  try { subscribeData(); } catch (e) { console.warn('live', e); }
 })();
