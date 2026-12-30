@@ -25,6 +25,17 @@ export function compressImage(file, maxSide = 900, quality = 0.7) {
   });
 }
 
+function groupedOptions(list, cur) {
+  const map = new Map();
+  [...list].sort((a, b) => (a.order ?? 999) - (b.order ?? 999)).forEach((x) => { const g = x.group || ''; if (!map.has(g)) map.set(g, []); map.get(g).push(x); });
+  let out = '';
+  map.forEach((items, g) => {
+    const opts = items.map((s) => `<option value="${esc(s.id)}" ${cur === s.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('');
+    out += g ? `<optgroup label="${esc(g)}">${opts}</optgroup>` : opts;
+  });
+  return out;
+}
+
 export const myStore = () => (state.data.stores || []).find((s) => s.ownerId === state.user?.uid) || null;
 export const myProducts = (storeId) => list('products').filter((p) => p.storeId === storeId);
 
@@ -95,7 +106,17 @@ export function pageMerchantProduct(id) {
   if (!st) return `${pageHeader('منتج')}${emptyState('لا يوجد متجر لهذا الحساب')}`;
   const p = id ? find('products', id) : null;
   if (id && (!p || p.storeId !== st.id)) return `${pageHeader('تعديل منتج')}${emptyState('المنتج غير موجود في متجرك')}`;
-  const cats = list('categories').filter((c) => !c.doorId || c.doorId === st.doorId || !st.doorId);
+  const doors = list('doors');
+  const allCats = list('categories');
+  const catRows = [];
+  const knownDoor = new Set();
+  doors.forEach((d) => {
+    const list = allCats.filter((c) => c.doorId === d.id);
+    if (list.length) { knownDoor.add(d.id); catRows.push({ door: d.name, items: list }); }
+  });
+  const rest = allCats.filter((c) => !c.doorId || !knownDoor.has(c.doorId));
+  if (rest.length) catRows.push({ door: 'أقسام أخرى', items: rest });
+  const cats = allCats;
   const subs = list('subCategories');
   const d = p || { name: '', price: '', oldPrice: '', unit: 'حبة', desc: '', stock: '', deliveryTime: st.deliveryTime || '30-60 دقيقة', categoryId: cats[0]?.id || '', subCategoryId: '', images: [], active: true };
   return `${pageHeader(p ? 'تعديل منتج' : 'إضافة منتج')}
@@ -110,8 +131,8 @@ export function pageMerchantProduct(id) {
       <label>الوحدة<select name="unit">${['حبة', 'كيلو جرام', 'كرتون', 'لتر', 'علبة', 'حزمة'].map((u) => `<option ${d.unit === u ? 'selected' : ''}>${u}</option>`).join('')}</select></label>
       <label>المخزون<input name="stock" type="number" min="0" step="1" value="${esc(d.stock ?? '')}" placeholder="غير محدود"/></label>
     </div>
-    <label>القسم الرئيسي<select name="categoryId" required data-dep="subCategoryId" data-dep-rows="${esc(JSON.stringify(subs.map((s) => [s.id, s.name, s.categoryId || ''])))}">${cats.map((c) => `<option value="${c.id}" ${d.categoryId === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></label>
-    <label>القسم الفرعي<select name="subCategoryId"><option value="">— بدون —</option>${subs.filter((s) => s.categoryId === d.categoryId).map((s) => `<option value="${s.id}" ${d.subCategoryId === s.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></label>
+    <label>القسم الرئيسي<select name="categoryId" required data-dep="subCategoryId" data-dep-rows="${esc(JSON.stringify(subs.map((s) => [s.id, s.name, s.categoryId || '', s.group || ''])))}">${catRows.map((g) => `<optgroup label="${esc(g.door)}">${g.items.map((c) => `<option value="${c.id}" ${d.categoryId === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</optgroup>`).join('')}</select></label>
+    <label>القسم الفرعي<select name="subCategoryId" data-subsel><option value="">— بدون —</option>${groupedOptions(subs.filter((s) => s.categoryId === d.categoryId), d.subCategoryId)}</select></label>
     <label>مدة التوصيل<input name="deliveryTime" value="${esc(d.deliveryTime || '')}" placeholder="30-60 دقيقة"/></label>
     <label>الوصف<textarea name="desc" rows="3" placeholder="تفاصيل المنتج">${esc(d.desc || '')}</textarea></label>
     <label class="checkline"><input type="checkbox" name="active" ${d.active === false ? '' : 'checked'}/> <span>إظهار المنتج في الموقع</span></label>

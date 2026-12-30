@@ -11,7 +11,7 @@ export const LABELS = {
   color: 'اللون', cta: 'نص الزر', link: 'الرابط', code: 'الكود', percent: 'نسبة الخصم %',
   priceLabel: 'نص السعر', items: 'عناصر العرض — سطر لكل عنصر', label: 'التسمية', path: 'المسار',
   num: 'الرقم', type: 'النوع', userId: 'المستخدم', featured: 'مميز', stock: 'المخزون',
-  barcode: 'الباركود', lat: 'خط العرض (Latitude)', lng: 'خط الطول (Longitude)',
+  barcode: 'الباركود', group: 'المجموعة (عنوان يظهر فوق الفروع)', lat: 'خط العرض (Latitude)', lng: 'خط الطول (Longitude)',
   active: 'ظاهر في الموقع', popular: 'الأكثر مبيعاً', flash: 'تخفيض حصري',
   note: 'ملاحظة تظهر أسفل الاسم', method: 'طريقة الدفع', account: 'رقم الإيداع / المحفظة'
 };
@@ -45,9 +45,9 @@ export const COLLECTIONS = [
   {
     id: 'subCategories', label: 'الأقسام الفرعية', icon: '🧱', gf: 'المتجر',
     editNote: 'القسم الفرعي يظهر داخل قسمه الرئيسي فقط (اختر «القسم الرئيسي» أولاً).',
-    fields: ['name', 'icon', 'image', 'categoryId', 'order', 'active'],
+    fields: ['name', 'categoryId', 'group', 'icon', 'image', 'order', 'active'],
     media: { image: P('صورة القسم الفرعي', '📐 256×256 بكسل • PNG شفافة أو SVG.', 512) },
-    cols: ['name', 'categoryId', 'icon', 'order', 'active']
+    cols: ['name', 'categoryId', 'group', 'order', 'active']
   },
   {
     id: 'doors', label: 'أبواب السوق', icon: '🚪', gf: 'المتجر',
@@ -162,6 +162,7 @@ const HINTS = {
   'categories.doorId': 'الباب الذي يتبعه القسم (هايبر، مول، مذاق...).',
   'categories.tint': 'لون خلفية بطاقة القسم مثل #FFF3EA.',
   'subCategories.categoryId': 'القسم الرئيسي الذي يتبع له هذا القسم الفرعي.',
+  'subCategories.group': 'عنوان المجموعة الذي يجمع هذا الفرع مع فروع أخرى (مثل «أجهزة المطبخ الكبيرة») — يظهر كعنوان مرتب في الموقع وفي قائمة اختيار المنتج.',
   'doors.color': 'لون الباب مثل #F37021 — يُستخدم في الواجهة وفي زر الباب.',
   'doors.alias': 'الاسم اللاتيني المختصر مثل mall (يُستخدم في الروابط).',
   'stores.lat': 'خط العرض — انسخه من خرائط جوجل (زر يمين على الموقع ← «نسخ الإحداثيات» أول رقم).',

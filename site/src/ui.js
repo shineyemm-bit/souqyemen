@@ -127,6 +127,21 @@ export function categoryTile(c) {
   </a>`;
 }
 
+/* تجميع الأقسام الفرعية حسب مجموعة (group) لعرض احترافي */
+export function subGroups(subs) {
+  const map = new Map();
+  [...subs].forEach((x) => { const g = x.group || ''; if (!map.has(g)) map.set(g, []); map.get(g).push(x); });
+  return [...map.entries()].map(([group, items]) => ({ group, items: items.sort((a, b) => (a.order ?? 999) - (b.order ?? 999)) }));
+}
+
+export function subsBlock(subs) {
+  if (!subs || !subs.length) return '';
+  return subGroups(subs).map(({ group, items }) => `<div class="subgrp">
+    ${group ? `<div class="subhead"><b>${esc(group)}</b><small>${items.length} قسم</small></div>` : ''}
+    <div class="subtiles">${items.map(subTile).join('')}</div>
+  </div>`).join('');
+}
+
 export function subTile(sc) {
   const n = list('products').filter((p) => p.subCategoryId === sc.id).length;
   return `<a class="stile" href="/sub/${sc.id}" data-link>

@@ -39,188 +39,269 @@
    ]
   }
  },
- "doors": {
-  "haibr": {
-   "id": "haibr",
-   "name": "هايبر",
-   "alias": "المقاضي",
-   "color": "#1E9FD8",
-   "icon": "basket",
-   "title": "طازج ويومي",
-   "tagline": "المقاضي والمؤونة اليومية",
-   "desc": "احتياجاتك اليومية ومقاضي البيت في طريقها إليك بعناية تامة.",
-   "cta": "تسوّق المقاضي",
-   "order": 1,
-   "active": true
-  },
-  "mall": {
-   "id": "mall",
-   "name": "مول",
-   "alias": "المتاجر",
-   "color": "#F37021",
-   "icon": "mall",
-   "title": "الوجهة الكبرى",
-   "tagline": "المتاجر والمنتجات المتنوعة",
-   "desc": "وجهتك لاكتشاف آلاف المتاجر والمنتجات في تجربة تسوق راقية ومتكاملة.",
-   "cta": "استكشف المول",
-   "order": 2,
-   "active": true
-  },
-  "mazaq": {
-   "id": "mazaq",
-   "name": "مذاق",
-   "alias": "المطاعم",
-   "color": "#16A34A",
-   "icon": "restaurant",
-   "title": "تصل ساخنة",
-   "tagline": "أطباقك المفضلة وتجارب التذوق",
-   "desc": "وجبتك المفضلة وتجارب التذوق الشهية، أقرب مما تتخيل.",
-   "cta": "اطلب وجبتك",
-   "order": 3,
-   "active": true
-  },
-  "world": {
-   "id": "world",
-   "name": "عالمي",
-   "alias": "منتجات عالمية",
-   "color": "#7C3AED",
-   "icon": "globe",
-   "title": "من كل العالم",
-   "tagline": "منتجات عالمية",
-   "desc": "منتجات من كل العالم بين يديك.",
-   "cta": "اكتشف عالمي",
-   "order": 4,
-   "active": true
-  },
-  "marsoul": {
-   "id": "marsoul",
-   "name": "رياح",
-   "alias": "مرسول",
-   "color": "#0EA5A4",
-   "icon": "truck",
-   "title": "طرودك تصل",
-   "tagline": "إرسال الطرود والهدايا",
-   "desc": "أرسل طرودك وهداياك بسرعة وأمان.",
-   "cta": "أرسل طردك",
-   "order": 5,
-   "active": true
-  },
-  "dawli": {
+ "doors": [
+  {
    "id": "dawli",
+   "updatedAt": null,
+   "desc": "اشترِ من المتاجر العالمية ونحن نجلبها إلى بابك.",
+   "title": "تسوّق من الخارج",
+   "cta": "ابدأ الشراء",
+   "tagline": "شحن عالمي",
+   "order": 6,
    "name": "دولي",
    "alias": "شحن عالمي",
-   "color": "#475569",
+   "active": true,
    "icon": "plane",
-   "title": "تسوّق من الخارج",
-   "tagline": "شحن عالمي",
-   "desc": "اشترِ من المتاجر العالمية ونحن نجلبها إلى بابك.",
-   "cta": "ابدأ الشراء",
-   "order": 6,
-   "active": true
-  }
- },
- "categories": {
-  "sweets": {
-   "id": "sweets",
-   "name": "التسالي والحلويات",
-   "icon": "sparkle",
-   "image": "https://sspark.genspark.ai/i/pm1oiJUCRNwYxz76?width=640",
-   "doorId": "haibr",
+   "color": "#475569"
+  },
+  {
+   "id": "haibr",
+   "tagline": "المقاضي والمؤونة اليومية",
+   "alias": "المقاضي",
+   "desc": "احتياجاتك اليومية ومقاضي البيت في طريقها إليك بعناية تامة.",
+   "cta": "تسوّق المقاضي",
+   "active": true,
+   "color": "#1E9FD8",
+   "name": "هايبر",
+   "title": "طازج ويومي",
+   "updatedAt": null,
    "order": 1,
-   "active": true,
-   "tint": "#FFF1E6"
+   "icon": "basket"
   },
-  "drinks": {
-   "id": "drinks",
-   "name": "المشروبات",
-   "icon": "cup",
-   "image": "https://sspark.genspark.ai/i/LuZ043XbOqrLfxSh?width=640",
-   "doorId": "haibr",
+  {
+   "id": "mall",
+   "icon": "mall",
+   "color": "#F37021",
+   "alias": "المتاجر",
+   "tagline": "المتاجر والمنتجات المتنوعة",
+   "name": "مول",
    "order": 2,
+   "cta": "استكشف المول",
+   "title": "الوجهة الكبرى",
    "active": true,
-   "tint": "#E8F5FD"
+   "desc": "وجهتك لاكتشاف آلاف المتاجر والمنتجات في تجربة تسوق راقية ومتكاملة.",
+   "updatedAt": null
   },
-  "fresh": {
-   "id": "fresh",
-   "name": "المنتجات الطازجة",
-   "icon": "leaf",
-   "image": "https://sspark.genspark.ai/i/7NyASYrKjEzBr3C4?width=640",
-   "doorId": "haibr",
-   "order": 3,
+  {
+   "id": "marsoul",
+   "order": 5,
+   "name": "رياح",
+   "cta": "أرسل طردك",
+   "updatedAt": null,
+   "icon": "truck",
+   "title": "طرودك تصل",
+   "desc": "أرسل طرودك وهداياك بسرعة وأمان.",
    "active": true,
-   "tint": "#EAF7EE"
+   "color": "#0EA5A4",
+   "tagline": "إرسال الطرود والهدايا",
+   "alias": "مرسول"
   },
-  "bakery": {
-   "id": "bakery",
-   "name": "المخبوزات",
-   "icon": "bakery",
-   "image": "https://sspark.genspark.ai/i/XuLZcW3hXLjDlLjS?width=640",
-   "doorId": "haibr",
+  {
+   "id": "mazaq",
+   "alias": "المطاعم",
+   "color": "#16A34A",
+   "desc": "وجبتك المفضلة وتجارب التذوق الشهية، أقرب مما تتخيل.",
+   "active": true,
+   "tagline": "أطباقك المفضلة وتجارب التذوق",
+   "title": "تصل ساخنة",
+   "updatedAt": null,
+   "icon": "restaurant",
+   "name": "مذاق",
+   "cta": "اطلب وجبتك",
+   "order": 3
+  },
+  {
+   "id": "world",
+   "title": "من كل العالم",
+   "desc": "منتجات من كل العالم بين يديك.",
    "order": 4,
+   "updatedAt": null,
+   "cta": "اكتشف عالمي",
+   "icon": "globe",
+   "alias": "منتجات عالمية",
+   "active": true,
+   "color": "#7C3AED",
+   "tagline": "منتجات عالمية",
+   "name": "عالمي"
+  },
+  {
+   "id": "jumla",
+   "name": "جملة",
+   "order": 7
+  }
+ ],
+ "categories": [
+  {
+   "id": "bakery",
+   "doorId": "haibr",
+   "icon": "bakery",
+   "updatedAt": null,
+   "name": "المخبوزات",
+   "order": 4,
+   "image": "https://sspark.genspark.ai/i/XuLZcW3hXLjDlLjS?width=640",
    "active": true,
    "tint": "#FFF6E0"
   },
-  "beauty": {
+  {
    "id": "beauty",
-   "name": "العناية والجمال",
-   "icon": "spray",
-   "image": null,
+   "tint": "#FFEEF4",
    "doorId": "mall",
-   "order": 5,
+   "updatedAt": null,
+   "name": "العناية والجمال",
    "active": true,
-   "tint": "#FFEEF4"
+   "icon": "spray",
+   "order": 5,
+   "image": null
   },
-  "electronics": {
+  {
+   "id": "drinks",
+   "order": 2,
+   "image": "https://sspark.genspark.ai/i/LuZ043XbOqrLfxSh?width=640",
+   "icon": "cup",
+   "doorId": "haibr",
+   "name": "المشروبات",
+   "updatedAt": null,
+   "tint": "#E8F5FD",
+   "active": true
+  },
+  {
    "id": "electronics",
-   "name": "الإلكترونيات",
+   "active": true,
+   "updatedAt": null,
    "icon": "chip",
-   "image": "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800&q=80",
+   "tint": "#EEF2FF",
    "doorId": "mall",
    "order": 6,
-   "active": true,
-   "tint": "#EEF2FF"
+   "image": "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800&q=80",
+   "name": "الإلكترونيات"
   },
-  "home": {
-   "id": "home",
-   "name": "المنزل",
-   "icon": "home",
-   "image": null,
-   "doorId": "mall",
-   "order": 7,
-   "active": true,
-   "tint": "#F1F7F4"
-  },
-  "fashion": {
+  {
    "id": "fashion",
-   "name": "الأزياء والملابس",
    "icon": "shirt",
-   "image": "https://sspark.genspark.ai/i/B9IQHm2SuxQRFssC?width=640",
-   "doorId": "mall",
    "order": 8,
+   "image": "https://sspark.genspark.ai/i/B9IQHm2SuxQRFssC?width=640",
    "active": true,
+   "name": "الأزياء والملابس",
+   "updatedAt": null,
+   "doorId": "mall",
    "tint": "#FFF2EC"
   },
-  "restaurants": {
-   "id": "restaurants",
-   "name": "المطاعم",
-   "icon": "cutlery",
-   "image": "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=800&q=80",
-   "doorId": "mazaq",
-   "order": 9,
+  {
+   "id": "fresh",
+   "tint": "#EAF7EE",
    "active": true,
-   "tint": "#FFF1E8"
+   "image": "https://sspark.genspark.ai/i/7NyASYrKjEzBr3C4?width=640",
+   "order": 3,
+   "name": "المنتجات الطازجة",
+   "updatedAt": null,
+   "doorId": "haibr",
+   "icon": "leaf"
   },
-  "pharmacy": {
+  {
+   "id": "home",
+   "order": 7,
+   "image": null,
+   "icon": "home",
+   "doorId": "mall",
+   "name": "المنزل",
+   "tint": "#F1F7F4",
+   "active": true,
+   "updatedAt": null
+  },
+  {
    "id": "pharmacy",
    "name": "الصيدلية",
-   "icon": "pill",
-   "image": null,
-   "doorId": "mall",
-   "order": 10,
    "active": true,
-   "tint": "#EAF7F6"
+   "tint": "#EAF7F6",
+   "updatedAt": null,
+   "doorId": "mall",
+   "icon": "pill",
+   "order": 10,
+   "image": null
+  },
+  {
+   "id": "restaurants",
+   "doorId": "mazaq",
+   "icon": "cutlery",
+   "tint": "#FFF1E8",
+   "active": true,
+   "order": 9,
+   "image": "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=800&q=80",
+   "name": "المطاعم",
+   "updatedAt": null
+  },
+  {
+   "id": "sweets",
+   "tint": "#FFF1E6",
+   "name": "التسالي والحلويات",
+   "doorId": "haibr",
+   "image": "https://sspark.genspark.ai/i/pm1oiJUCRNwYxz76?width=640",
+   "order": 1,
+   "updatedAt": null,
+   "active": true,
+   "icon": "sparkle"
+  },
+  {
+   "name": "مواد البناء والتشييد",
+   "doorId": "mall",
+   "icon": "box",
+   "tint": "#FFF4E6",
+   "order": 11,
+   "id": "construction",
+   "active": true,
+   "image": ""
+  },
+  {
+   "name": "مستلزمات السيارات والمركبات",
+   "doorId": "mall",
+   "icon": "truck",
+   "tint": "#EEF6FF",
+   "order": 12,
+   "id": "cars",
+   "active": true,
+   "image": ""
+  },
+  {
+   "name": "القرطاسية والمستلزمات المكتبية",
+   "doorId": "mall",
+   "icon": "doc",
+   "tint": "#F6F1FF",
+   "order": 13,
+   "id": "stationery",
+   "active": true,
+   "image": ""
+  },
+  {
+   "name": "مستلزمات الأطفال",
+   "doorId": "mall",
+   "icon": "star",
+   "tint": "#FFF0F5",
+   "order": 14,
+   "id": "kids",
+   "active": true,
+   "image": ""
+  },
+  {
+   "name": "المعدات والآلات",
+   "doorId": "jumla",
+   "icon": "settings",
+   "tint": "#F1F7F4",
+   "order": 15,
+   "id": "equipment",
+   "active": true,
+   "image": ""
+  },
+  {
+   "name": "الأجهزة الكهربائية والإلكترونية المنزلية",
+   "doorId": "jumla",
+   "icon": "device",
+   "tint": "#EEF2FF",
+   "order": 16,
+   "id": "appliances",
+   "active": true,
+   "image": ""
   }
- },
+ ],
  "products": {
   "raisins-3": {
    "id": "raisins-3",
@@ -988,175 +1069,1601 @@
    "active": true
   }
  },
- "subCategories": {
-  "nuts": {
-   "id": "nuts",
-   "name": "الجعالة والمكسرات",
-   "icon": "sparkle",
-   "categoryId": "sweets",
-   "order": 1,
+ "subCategories": [
+  {
+   "id": "audio",
+   "icon": "headphone",
+   "updatedAt": null,
    "active": true,
-   "image": "https://sspark.genspark.ai/i/pm1oiJUCRNwYxz76?width=640"
+   "order": 6,
+   "categoryId": "electronics",
+   "name": "أجهزة الصوت",
+   "group": ""
   },
-  "raisins": {
-   "name": "الزبيب والفواكه المجففة",
+  {
+   "id": "bread",
+   "categoryId": "bakery",
+   "updatedAt": null,
+   "image": "https://sspark.genspark.ai/i/XuLZcW3hXLjDlLjS?width=640",
+   "active": true,
+   "name": "الخبز والمعجنات",
+   "order": 11,
+   "icon": "bakery"
+  },
+  {
+   "id": "broast",
+   "updatedAt": null,
+   "icon": "flame",
+   "active": true,
+   "categoryId": "restaurants",
+   "name": "البروست والكرسبي",
+   "order": 19
+  },
+  {
+   "id": "cakes",
+   "order": 5,
    "categoryId": "sweets",
-   "icon": "leaf",
-   "order": 2,
-   "image": "https://sspark.genspark.ai/i/E4P6JxoVWTN2rJJO?width=640",
-   "id": "raisins",
-   "active": true
+   "name": "الكيك",
+   "active": true,
+   "updatedAt": null,
+   "icon": "bakery"
   },
-  "chewing-gum": {
+  {
+   "id": "cereal-bars",
+   "icon": "bolt",
+   "order": 4,
+   "categoryId": "sweets",
+   "active": true,
+   "name": "ألواح الحبوب والبروتين",
+   "updatedAt": null
+  },
+  {
    "id": "chewing-gum",
-   "name": "العلكة وحلوى النعناع",
    "icon": "star",
+   "name": "العلكة وحلوى النعناع",
+   "updatedAt": null,
    "categoryId": "sweets",
    "order": 3,
    "active": true
   },
-  "cereal-bars": {
-   "id": "cereal-bars",
-   "name": "ألواح الحبوب والبروتين",
-   "icon": "bolt",
-   "categoryId": "sweets",
-   "order": 4,
-   "active": true
-  },
-  "cakes": {
-   "id": "cakes",
-   "name": "الكيك",
-   "icon": "bakery",
-   "categoryId": "sweets",
-   "order": 5,
-   "active": true
-  },
-  "chips": {
+  {
    "id": "chips",
-   "name": "الشيبس والمقرمشات",
    "icon": "flame",
-   "categoryId": "sweets",
-   "order": 6,
-   "active": true
-  },
-  "juices": {
-   "id": "juices",
-   "name": "العصائر والمياه",
-   "icon": "cup",
-   "categoryId": "drinks",
-   "order": 7,
    "active": true,
-   "image": "https://sspark.genspark.ai/i/LuZ043XbOqrLfxSh?width=640"
+   "name": "الشيبس والمقرمشات",
+   "updatedAt": null,
+   "order": 6,
+   "categoryId": "sweets"
   },
-  "tea-coffee": {
-   "name": "الشاي والقهوة",
-   "categoryId": "drinks",
+  {
+   "id": "coffee-shop",
+   "active": true,
+   "order": 20,
    "icon": "coffee",
-   "order": 8,
-   "id": "tea-coffee",
-   "active": true
+   "categoryId": "restaurants",
+   "updatedAt": null,
+   "name": "قهوة ومشروبات"
   },
-  "vegetables": {
-   "name": "الخضار والفواكه",
-   "categoryId": "fresh",
-   "icon": "leaf",
-   "order": 9,
-   "image": "https://sspark.genspark.ai/i/7NyASYrKjEzBr3C4?width=640",
-   "id": "vegetables",
-   "active": true
+  {
+   "id": "computers",
+   "active": true,
+   "icon": "chip",
+   "categoryId": "electronics",
+   "order": 4,
+   "name": "أجهزة اللابتوب",
+   "updatedAt": null,
+   "group": ""
   },
-  "dairy": {
-   "name": "الألبان والأجبان",
-   "categoryId": "fresh",
-   "icon": "bottle",
-   "order": 10,
+  {
    "id": "dairy",
-   "active": true
+   "icon": "bottle",
+   "updatedAt": null,
+   "name": "الألبان والأجبان",
+   "order": 10,
+   "active": true,
+   "categoryId": "fresh"
   },
-  "bread": {
-   "name": "الخبز والمعجنات",
-   "categoryId": "bakery",
-   "icon": "bakery",
+  {
+   "id": "fastfood",
+   "image": "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=800&q=80",
+   "icon": "cutlery",
+   "updatedAt": null,
+   "active": true,
+   "name": "الوجبات السريعة",
+   "order": 18,
+   "categoryId": "restaurants"
+  },
+  {
+   "id": "juices",
+   "active": true,
+   "icon": "cup",
+   "updatedAt": null,
+   "order": 7,
+   "image": "https://sspark.genspark.ai/i/LuZ043XbOqrLfxSh?width=640",
+   "categoryId": "drinks",
+   "name": "العصائر والمياه"
+  },
+  {
+   "id": "kitchen",
+   "categoryId": "home",
+   "name": "أدوات المطبخ",
+   "active": true,
+   "icon": "home",
+   "order": 1,
+   "updatedAt": null,
+   "group": ""
+  },
+  {
+   "id": "lamps",
+   "name": "إضاءة وديكور",
+   "active": true,
    "order": 11,
-   "image": "https://sspark.genspark.ai/i/XuLZcW3hXLjDlLjS?width=640",
-   "id": "bread",
-   "active": true
+   "icon": "home",
+   "updatedAt": null,
+   "categoryId": "home",
+   "group": ""
   },
-  "phones": {
-   "name": "الجوالات",
-   "categoryId": "electronics",
-   "icon": "device",
-   "order": 12,
-   "id": "phones",
-   "active": true
-  },
-  "audio": {
-   "id": "audio",
-   "name": "السماعات والصوتيات",
-   "icon": "headphone",
-   "categoryId": "electronics",
-   "order": 13,
-   "active": true
-  },
-  "skincare": {
-   "id": "skincare",
-   "name": "العناية بالبشرة",
+  {
+   "id": "makeup",
    "icon": "spray",
    "categoryId": "beauty",
-   "order": 14,
-   "active": true
-  },
-  "perfumes": {
-   "name": "العطور",
-   "categoryId": "beauty",
-   "icon": "perfume",
-   "order": 15,
-   "id": "perfumes",
-   "active": true
-  },
-  "mens": {
-   "id": "mens",
-   "name": "أزياء رجالية",
-   "icon": "shirt",
-   "categoryId": "fashion",
-   "order": 16,
+   "updatedAt": null,
    "active": true,
-   "image": "https://sspark.genspark.ai/i/B9IQHm2SuxQRFssC?width=640"
+   "name": "مستحضرات التجميل",
+   "order": 1,
+   "group": ""
   },
-  "women": {
-   "name": "أزياء نسائية",
+  {
+   "id": "medicine",
+   "active": true,
+   "order": 20,
+   "categoryId": "pharmacy",
+   "name": "أدوية",
+   "updatedAt": null,
+   "icon": "pill"
+  },
+  {
+   "id": "mens",
+   "order": 1,
+   "name": "ملابس رجالية",
+   "categoryId": "fashion",
+   "updatedAt": null,
+   "active": true,
+   "icon": "shirt",
+   "image": "https://sspark.genspark.ai/i/B9IQHm2SuxQRFssC?width=640",
+   "group": ""
+  },
+  {
+   "id": "mobile",
+   "categoryId": "electronics",
+   "order": 1,
+   "updatedAt": null,
+   "name": "الهواتف الذكية",
+   "active": true,
+   "icon": "device",
+   "group": ""
+  },
+  {
+   "id": "nuts",
+   "updatedAt": null,
+   "active": true,
+   "image": "https://sspark.genspark.ai/i/pm1oiJUCRNwYxz76?width=640",
+   "name": "الجعالة والمكسرات",
+   "categoryId": "sweets",
+   "order": 1,
+   "icon": "sparkle"
+  },
+  {
+   "id": "perfumes",
+   "order": 4,
+   "name": "العطور",
+   "active": true,
+   "updatedAt": null,
+   "icon": "perfume",
+   "categoryId": "beauty",
+   "group": ""
+  },
+  {
+   "id": "raisins",
+   "order": 2,
+   "categoryId": "sweets",
+   "name": "الزبيب والفواكه المجففة",
+   "active": true,
+   "updatedAt": null,
+   "image": "https://sspark.genspark.ai/i/E4P6JxoVWTN2rJJO?width=640",
+   "icon": "leaf"
+  },
+  {
+   "id": "shoes",
+   "active": true,
+   "order": 8,
+   "updatedAt": null,
+   "name": "أحذية",
+   "icon": "shoe",
+   "categoryId": "fashion",
+   "group": ""
+  },
+  {
+   "id": "skincare",
+   "categoryId": "beauty",
+   "updatedAt": null,
+   "name": "العناية بالبشرة",
+   "order": 2,
+   "active": true,
+   "icon": "spray",
+   "group": ""
+  },
+  {
+   "id": "tea-coffee",
+   "categoryId": "drinks",
+   "updatedAt": null,
+   "active": true,
+   "name": "الشاي والقهوة",
+   "order": 8,
+   "icon": "coffee"
+  },
+  {
+   "id": "vegetables",
+   "order": 9,
+   "name": "الخضار والفواكه",
+   "active": true,
+   "updatedAt": null,
+   "image": "https://sspark.genspark.ai/i/7NyASYrKjEzBr3C4?width=640",
+   "categoryId": "fresh",
+   "icon": "leaf"
+  },
+  {
+   "id": "water",
+   "updatedAt": null,
+   "order": 8,
+   "icon": "coffee",
+   "categoryId": "drinks",
+   "active": true,
+   "name": "مياه ومشروبات"
+  },
+  {
+   "id": "women",
+   "active": true,
+   "order": 2,
+   "updatedAt": null,
+   "name": "ملابس نسائية",
    "categoryId": "fashion",
    "icon": "shirt2",
-   "order": 17,
-   "id": "women",
+   "group": ""
+  },
+  {
+   "id": "fashion-kids",
+   "name": "ملابس أطفال",
+   "categoryId": "fashion",
+   "order": 3,
+   "icon": "shirt",
+   "group": "",
    "active": true
   },
-  "fastfood": {
-   "id": "fastfood",
-   "name": "الوجبات السريعة",
-   "icon": "cutlery",
-   "categoryId": "restaurants",
-   "order": 18,
-   "active": true,
-   "image": "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=800&q=80"
-  },
-  "broast": {
-   "name": "البروست والكرسبي",
-   "categoryId": "restaurants",
-   "icon": "flame",
-   "order": 19,
-   "id": "broast",
+  {
+   "id": "fashion-underwear",
+   "name": "ملابس داخلية",
+   "categoryId": "fashion",
+   "order": 4,
+   "icon": "shirt",
+   "group": "",
    "active": true
   },
-  "medicine": {
-   "name": "أدوية",
-   "categoryId": "pharmacy",
+  {
+   "id": "fashion-sport",
+   "name": "ملابس رياضية",
+   "categoryId": "fashion",
+   "order": 5,
+   "icon": "shirt",
+   "group": "",
+   "active": true
+  },
+  {
+   "id": "fashion-school",
+   "name": "ملابس مدرسية",
+   "categoryId": "fashion",
+   "order": 6,
+   "icon": "shirt",
+   "group": "",
+   "active": true
+  },
+  {
+   "id": "fashion-fabrics",
+   "name": "أقمشة ومفروشات",
+   "categoryId": "fashion",
+   "order": 7,
+   "icon": "grid",
+   "group": "",
+   "active": true
+  },
+  {
+   "id": "fashion-bags",
+   "name": "حقائب",
+   "categoryId": "fashion",
+   "order": 9,
+   "icon": "box",
+   "group": "",
+   "active": true
+  },
+  {
+   "id": "fashion-socks",
+   "name": "جوارب وإكسسوارات",
+   "categoryId": "fashion",
+   "order": 10,
+   "icon": "tag",
+   "group": "",
+   "active": true
+  },
+  {
+   "id": "home-utensils",
+   "name": "الأواني المنزلية",
+   "categoryId": "home",
+   "order": 2,
+   "icon": "home",
+   "group": "",
+   "active": true
+  },
+  {
+   "id": "home-plastic",
+   "name": "البلاستيكيات",
+   "categoryId": "home",
+   "order": 3,
+   "icon": "box",
+   "group": "",
+   "active": true
+  },
+  {
+   "id": "home-cleaning",
+   "name": "أدوات التنظيف",
+   "categoryId": "home",
+   "order": 4,
+   "icon": "spray",
+   "group": "",
+   "active": true
+  },
+  {
+   "id": "home-detergents",
+   "name": "المنظفات",
+   "categoryId": "home",
+   "order": 5,
+   "icon": "spray",
+   "group": "",
+   "active": true
+  },
+  {
+   "id": "home-furnishings",
+   "name": "المفروشات",
+   "categoryId": "home",
+   "order": 6,
+   "icon": "grid",
+   "group": "",
+   "active": true
+  },
+  {
+   "id": "home-curtains",
+   "name": "الستائر",
+   "categoryId": "home",
+   "order": 7,
+   "icon": "grid",
+   "group": "",
+   "active": true
+  },
+  {
+   "id": "home-bath",
+   "name": "مستلزمات الحمامات",
+   "categoryId": "home",
+   "order": 8,
+   "icon": "home",
+   "group": "",
+   "active": true
+  },
+  {
+   "id": "home-storage",
+   "name": "أدوات التخزين",
+   "categoryId": "home",
+   "order": 9,
+   "icon": "box",
+   "group": "",
+   "active": true
+  },
+  {
+   "id": "home-decor",
+   "name": "الديكورات",
+   "categoryId": "home",
+   "order": 10,
+   "icon": "sparkle",
+   "group": "",
+   "active": true
+  },
+  {
+   "id": "phone-accessories",
+   "name": "إكسسوارات الهواتف",
+   "categoryId": "electronics",
+   "order": 2,
+   "icon": "device",
+   "group": "",
+   "active": true
+  },
+  {
+   "id": "desktops",
+   "name": "أجهزة الكمبيوتر",
+   "categoryId": "electronics",
+   "order": 3,
+   "icon": "chip",
+   "group": "",
+   "active": true
+  },
+  {
+   "id": "tv-screens",
+   "name": "الشاشات والتلفزيونات",
+   "categoryId": "electronics",
+   "order": 5,
+   "icon": "device",
+   "group": "",
+   "active": true
+  },
+  {
+   "id": "cameras",
+   "name": "الكاميرات",
+   "categoryId": "electronics",
+   "order": 7,
+   "icon": "camera",
+   "group": "",
+   "active": true
+  },
+  {
+   "id": "electronics-parts",
+   "name": "قطع غيار الإلكترونيات",
+   "categoryId": "electronics",
+   "order": 8,
+   "icon": "settings",
+   "group": "",
+   "active": true
+  },
+  {
+   "id": "beauty-hair",
+   "name": "العناية بالشعر",
+   "categoryId": "beauty",
+   "order": 3,
+   "icon": "spray",
+   "group": "",
+   "active": true
+  },
+  {
+   "id": "beauty-shaving",
+   "name": "أدوات الحلاقة",
+   "categoryId": "beauty",
+   "order": 5,
+   "icon": "spray",
+   "group": "",
+   "active": true
+  },
+  {
+   "id": "beauty-medical",
+   "name": "المستلزمات الطبية",
+   "categoryId": "beauty",
+   "order": 6,
    "icon": "pill",
+   "group": "",
+   "active": true
+  },
+  {
+   "id": "beauty-pharmacy",
+   "name": "مستلزمات الصيدليات",
+   "categoryId": "beauty",
+   "order": 7,
+   "icon": "pill",
+   "group": "",
+   "active": true
+  },
+  {
+   "id": "beauty-hygiene",
+   "name": "منتجات النظافة الشخصية",
+   "categoryId": "beauty",
+   "order": 8,
+   "icon": "spray",
+   "group": "",
+   "active": true
+  },
+  {
+   "id": "build-cement",
+   "name": "الأسمنت",
+   "categoryId": "construction",
+   "order": 1,
+   "icon": "box",
+   "group": "",
+   "active": true
+  },
+  {
+   "id": "build-steel",
+   "name": "الحديد",
+   "categoryId": "construction",
+   "order": 2,
+   "icon": "box",
+   "group": "",
+   "active": true
+  },
+  {
+   "id": "build-bricks",
+   "name": "الطوب والبلك",
+   "categoryId": "construction",
+   "order": 3,
+   "icon": "box",
+   "group": "",
+   "active": true
+  },
+  {
+   "id": "build-ceramics",
+   "name": "السيراميك والبلاط",
+   "categoryId": "construction",
+   "order": 4,
+   "icon": "box",
+   "group": "",
+   "active": true
+  },
+  {
+   "id": "build-paints",
+   "name": "الدهانات",
+   "categoryId": "construction",
+   "order": 5,
+   "icon": "box",
+   "group": "",
+   "active": true
+  },
+  {
+   "id": "build-sanitary",
+   "name": "الأدوات الصحية",
+   "categoryId": "construction",
+   "order": 6,
+   "icon": "box",
+   "group": "",
+   "active": true
+  },
+  {
+   "id": "build-electrical-wiring",
+   "name": "الكهرباء والتمديدات",
+   "categoryId": "construction",
+   "order": 7,
+   "icon": "box",
+   "group": "",
+   "active": true
+  },
+  {
+   "id": "build-plumbing",
+   "name": "السباكة",
+   "categoryId": "construction",
+   "order": 8,
+   "icon": "box",
+   "group": "",
+   "active": true
+  },
+  {
+   "id": "build-wood",
+   "name": "الأخشاب",
+   "categoryId": "construction",
+   "order": 9,
+   "icon": "box",
+   "group": "",
+   "active": true
+  },
+  {
+   "id": "build-aluminum",
+   "name": "الألمنيوم",
+   "categoryId": "construction",
+   "order": 10,
+   "icon": "box",
+   "group": "",
+   "active": true
+  },
+  {
+   "id": "build-build-tools",
+   "name": "العدد والأدوات",
+   "categoryId": "construction",
+   "order": 11,
+   "icon": "box",
+   "group": "",
+   "active": true
+  },
+  {
+   "id": "car-car-parts",
+   "name": "قطع غيار السيارات",
+   "categoryId": "cars",
+   "order": 1,
+   "icon": "truck",
+   "group": "",
+   "active": true
+  },
+  {
+   "id": "car-tires",
+   "name": "إطارات وبطاريات",
+   "categoryId": "cars",
+   "order": 2,
+   "icon": "truck",
+   "group": "",
+   "active": true
+  },
+  {
+   "id": "car-oils",
+   "name": "زيوت وشحوم",
+   "categoryId": "cars",
+   "order": 3,
+   "icon": "truck",
+   "group": "",
+   "active": true
+  },
+  {
+   "id": "car-car-accessories",
+   "name": "إكسسوارات السيارات",
+   "categoryId": "cars",
+   "order": 4,
+   "icon": "truck",
+   "group": "",
+   "active": true
+  },
+  {
+   "id": "car-motorcycle",
+   "name": "مستلزمات الدراجات النارية",
+   "categoryId": "cars",
+   "order": 5,
+   "icon": "truck",
+   "group": "",
+   "active": true
+  },
+  {
+   "id": "car-bicycle-parts",
+   "name": "قطع غيار الدراجات",
+   "categoryId": "cars",
+   "order": 6,
+   "icon": "truck",
+   "group": "",
+   "active": true
+  },
+  {
+   "id": "car-car-tools",
+   "name": "أدوات الصيانة",
+   "categoryId": "cars",
+   "order": 7,
+   "icon": "truck",
+   "group": "",
+   "active": true
+  },
+  {
+   "id": "stat-school-supplies",
+   "name": "الأدوات المدرسية",
+   "categoryId": "stationery",
+   "order": 1,
+   "icon": "doc",
+   "group": "",
+   "active": true
+  },
+  {
+   "id": "stat-notebooks",
+   "name": "الدفاتر والكراسات",
+   "categoryId": "stationery",
+   "order": 2,
+   "icon": "doc",
+   "group": "",
+   "active": true
+  },
+  {
+   "id": "stat-pens",
+   "name": "الأقلام",
+   "categoryId": "stationery",
+   "order": 3,
+   "icon": "doc",
+   "group": "",
+   "active": true
+  },
+  {
+   "id": "stat-school-bags",
+   "name": "الحقائب المدرسية",
+   "categoryId": "stationery",
+   "order": 4,
+   "icon": "doc",
+   "group": "",
+   "active": true
+  },
+  {
+   "id": "stat-office-supplies",
+   "name": "مستلزمات المكاتب",
+   "categoryId": "stationery",
+   "order": 5,
+   "icon": "doc",
+   "group": "",
+   "active": true
+  },
+  {
+   "id": "stat-printers",
+   "name": "الطابعات والأحبار",
+   "categoryId": "stationery",
+   "order": 6,
+   "icon": "doc",
+   "group": "",
+   "active": true
+  },
+  {
+   "id": "stat-papers",
+   "name": "الأوراق",
+   "categoryId": "stationery",
+   "order": 7,
+   "icon": "doc",
+   "group": "",
+   "active": true
+  },
+  {
+   "id": "stat-printing",
+   "name": "مستلزمات الطباعة",
+   "categoryId": "stationery",
+   "order": 8,
+   "icon": "doc",
+   "group": "",
+   "active": true
+  },
+  {
+   "id": "kid-kids-clothing",
+   "name": "ملابس الأطفال",
+   "categoryId": "kids",
+   "order": 1,
+   "icon": "star",
+   "group": "",
+   "active": true
+  },
+  {
+   "id": "kid-toys",
+   "name": "ألعاب الأطفال",
+   "categoryId": "kids",
+   "order": 2,
+   "icon": "star",
+   "group": "",
+   "active": true
+  },
+  {
+   "id": "kid-strollers",
+   "name": "عربات الأطفال",
+   "categoryId": "kids",
+   "order": 3,
+   "icon": "star",
+   "group": "",
+   "active": true
+  },
+  {
+   "id": "kid-baby-supplies",
+   "name": "مستلزمات الرضع",
+   "categoryId": "kids",
+   "order": 4,
+   "icon": "star",
+   "group": "",
+   "active": true
+  },
+  {
+   "id": "kid-feeding",
+   "name": "الرضاعات",
+   "categoryId": "kids",
+   "order": 5,
+   "icon": "star",
+   "group": "",
+   "active": true
+  },
+  {
+   "id": "kid-school-kids",
+   "name": "مستلزمات المدارس",
+   "categoryId": "kids",
+   "order": 6,
+   "icon": "star",
+   "group": "",
+   "active": true
+  },
+  {
+   "id": "kid-baby-care",
+   "name": "أدوات العناية بالأطفال",
+   "categoryId": "kids",
+   "order": 7,
+   "icon": "star",
+   "group": "",
+   "active": true
+  },
+  {
+   "id": "equip-industrial",
+   "name": "المعدات الصناعية",
+   "categoryId": "equipment",
+   "order": 1,
+   "icon": "settings",
+   "group": "",
+   "active": true
+  },
+  {
+   "id": "equip-workshop",
+   "name": "معدات الورش",
+   "categoryId": "equipment",
+   "order": 2,
+   "icon": "settings",
+   "group": "",
+   "active": true
+  },
+  {
+   "id": "equip-agricultural",
+   "name": "المعدات الزراعية",
+   "categoryId": "equipment",
+   "order": 3,
+   "icon": "settings",
+   "group": "",
+   "active": true
+  },
+  {
+   "id": "equip-generators",
+   "name": "المولدات الكهربائية",
+   "categoryId": "equipment",
+   "order": 4,
+   "icon": "settings",
+   "group": "",
+   "active": true
+  },
+  {
+   "id": "equip-pumps",
+   "name": "مضخات المياه",
+   "categoryId": "equipment",
+   "order": 5,
+   "icon": "settings",
+   "group": "",
+   "active": true
+  },
+  {
+   "id": "equip-restaurant-equip",
+   "name": "معدات المطاعم",
+   "categoryId": "equipment",
+   "order": 6,
+   "icon": "settings",
+   "group": "",
+   "active": true
+  },
+  {
+   "id": "equip-shop-equip",
+   "name": "معدات المحلات التجارية",
+   "categoryId": "equipment",
+   "order": 7,
+   "icon": "settings",
+   "group": "",
+   "active": true
+  },
+  {
+   "id": "equip-factory",
+   "name": "معدات المصانع",
+   "categoryId": "equipment",
+   "order": 8,
+   "icon": "settings",
+   "group": "",
+   "active": true
+  },
+  {
+   "id": "app-oven-electric",
+   "name": "الأفران الكهربائية",
+   "categoryId": "appliances",
+   "order": 1,
+   "icon": "device",
+   "group": "أجهزة المطبخ الكبيرة",
+   "active": true
+  },
+  {
+   "id": "app-oven-gas",
+   "name": "الأفران الغازية",
+   "categoryId": "appliances",
+   "order": 2,
+   "icon": "device",
+   "group": "أجهزة المطبخ الكبيرة",
+   "active": true
+  },
+  {
+   "id": "app-microwave",
+   "name": "أفران المايكروويف",
+   "categoryId": "appliances",
+   "order": 3,
+   "icon": "device",
+   "group": "أجهزة المطبخ الكبيرة",
+   "active": true
+  },
+  {
+   "id": "app-fridges",
+   "name": "الثلاجات",
+   "categoryId": "appliances",
+   "order": 4,
+   "icon": "device",
+   "group": "أجهزة المطبخ الكبيرة",
+   "active": true
+  },
+  {
+   "id": "app-freezers",
+   "name": "الفريزرات",
+   "categoryId": "appliances",
+   "order": 5,
+   "icon": "device",
+   "group": "أجهزة المطبخ الكبيرة",
+   "active": true
+  },
+  {
+   "id": "app-dishwashers",
+   "name": "غسالات الصحون",
+   "categoryId": "appliances",
+   "order": 6,
+   "icon": "device",
+   "group": "أجهزة المطبخ الكبيرة",
+   "active": true
+  },
+  {
+   "id": "app-washing-machines",
+   "name": "غسالات الملابس",
+   "categoryId": "appliances",
+   "order": 7,
+   "icon": "device",
+   "group": "أجهزة المطبخ الكبيرة",
+   "active": true
+  },
+  {
+   "id": "app-dryers",
+   "name": "نشافات الملابس",
+   "categoryId": "appliances",
+   "order": 8,
+   "icon": "device",
+   "group": "أجهزة المطبخ الكبيرة",
+   "active": true
+  },
+  {
+   "id": "app-hoods",
+   "name": "شفاطات المطابخ",
+   "categoryId": "appliances",
+   "order": 9,
+   "icon": "device",
+   "group": "أجهزة المطبخ الكبيرة",
+   "active": true
+  },
+  {
+   "id": "app-cookers-electric",
+   "name": "المواقد الكهربائية",
+   "categoryId": "appliances",
+   "order": 10,
+   "icon": "device",
+   "group": "أجهزة المطبخ الكبيرة",
+   "active": true
+  },
+  {
+   "id": "app-cookers-gas",
+   "name": "المواقد الغازية",
+   "categoryId": "appliances",
+   "order": 11,
+   "icon": "device",
+   "group": "أجهزة المطبخ الكبيرة",
+   "active": true
+  },
+  {
+   "id": "app-blenders",
+   "name": "الخلاطات",
+   "categoryId": "appliances",
+   "order": 12,
+   "icon": "device",
+   "group": "أجهزة المطبخ الصغيرة",
+   "active": true
+  },
+  {
+   "id": "app-coffee-grinders",
+   "name": "مطاحن القهوة",
+   "categoryId": "appliances",
+   "order": 13,
+   "icon": "device",
+   "group": "أجهزة المطبخ الصغيرة",
+   "active": true
+  },
+  {
+   "id": "app-food-processors",
+   "name": "محضرات الطعام",
+   "categoryId": "appliances",
+   "order": 14,
+   "icon": "device",
+   "group": "أجهزة المطبخ الصغيرة",
+   "active": true
+  },
+  {
+   "id": "app-juicers",
+   "name": "العصارات",
+   "categoryId": "appliances",
+   "order": 15,
+   "icon": "device",
+   "group": "أجهزة المطبخ الصغيرة",
+   "active": true
+  },
+  {
+   "id": "app-air-fryers",
+   "name": "القلايات الهوائية",
+   "categoryId": "appliances",
+   "order": 16,
+   "icon": "device",
+   "group": "أجهزة المطبخ الصغيرة",
+   "active": true
+  },
+  {
+   "id": "app-kettles",
+   "name": "الغلايات الكهربائية",
+   "categoryId": "appliances",
+   "order": 17,
+   "icon": "device",
+   "group": "أجهزة المطبخ الصغيرة",
+   "active": true
+  },
+  {
+   "id": "app-toasters",
+   "name": "محمصات الخبز",
+   "categoryId": "appliances",
+   "order": 18,
+   "icon": "device",
+   "group": "أجهزة المطبخ الصغيرة",
+   "active": true
+  },
+  {
+   "id": "app-coffee-machines",
+   "name": "آلات صنع القهوة",
+   "categoryId": "appliances",
+   "order": 19,
+   "icon": "device",
+   "group": "أجهزة المطبخ الصغيرة",
+   "active": true
+  },
+  {
+   "id": "app-kneaders",
+   "name": "أجهزة العجن",
+   "categoryId": "appliances",
    "order": 20,
-   "id": "medicine",
+   "icon": "device",
+   "group": "أجهزة المطبخ الصغيرة",
+   "active": true
+  },
+  {
+   "id": "app-multi-cookers",
+   "name": "أجهزة الطبخ متعددة الوظائف",
+   "categoryId": "appliances",
+   "order": 21,
+   "icon": "device",
+   "group": "أجهزة المطبخ الصغيرة",
+   "active": true
+  },
+  {
+   "id": "app-tv-led",
+   "name": "تلفزيونات LED",
+   "categoryId": "appliances",
+   "order": 22,
+   "icon": "device",
+   "group": "التلفزيونات والشاشات",
+   "active": true
+  },
+  {
+   "id": "app-tv-lcd",
+   "name": "تلفزيونات LCD",
+   "categoryId": "appliances",
+   "order": 23,
+   "icon": "device",
+   "group": "التلفزيونات والشاشات",
+   "active": true
+  },
+  {
+   "id": "app-tv-oled",
+   "name": "تلفزيونات OLED",
+   "categoryId": "appliances",
+   "order": 24,
+   "icon": "device",
+   "group": "التلفزيونات والشاشات",
+   "active": true
+  },
+  {
+   "id": "app-tv-qled",
+   "name": "تلفزيونات QLED",
+   "categoryId": "appliances",
+   "order": 25,
+   "icon": "device",
+   "group": "التلفزيونات والشاشات",
+   "active": true
+  },
+  {
+   "id": "app-tv-smart",
+   "name": "تلفزيونات Smart TV",
+   "categoryId": "appliances",
+   "order": 26,
+   "icon": "device",
+   "group": "التلفزيونات والشاشات",
+   "active": true
+  },
+  {
+   "id": "app-monitors",
+   "name": "شاشات الكمبيوتر",
+   "categoryId": "appliances",
+   "order": 27,
+   "icon": "device",
+   "group": "التلفزيونات والشاشات",
+   "active": true
+  },
+  {
+   "id": "app-commercial-screens",
+   "name": "شاشات العرض التجارية",
+   "categoryId": "appliances",
+   "order": 28,
+   "icon": "device",
+   "group": "التلفزيونات والشاشات",
+   "active": true
+  },
+  {
+   "id": "app-projectors",
+   "name": "أجهزة العرض والبروجكتر",
+   "categoryId": "appliances",
+   "order": 29,
+   "icon": "device",
+   "group": "التلفزيونات والشاشات",
+   "active": true
+  },
+  {
+   "id": "app-ac-split",
+   "name": "مكيفات سبليت",
+   "categoryId": "appliances",
+   "order": 30,
+   "icon": "device",
+   "group": "أجهزة التكييف والتبريد",
+   "active": true
+  },
+  {
+   "id": "app-ac-window",
+   "name": "مكيفات شباك",
+   "categoryId": "appliances",
+   "order": 31,
+   "icon": "device",
+   "group": "أجهزة التكييف والتبريد",
+   "active": true
+  },
+  {
+   "id": "app-ac-portable",
+   "name": "مكيفات متنقلة",
+   "categoryId": "appliances",
+   "order": 32,
+   "icon": "device",
+   "group": "أجهزة التكييف والتبريد",
+   "active": true
+  },
+  {
+   "id": "app-ac-central",
+   "name": "مكيفات مركزية",
+   "categoryId": "appliances",
+   "order": 33,
+   "icon": "device",
+   "group": "أجهزة التكييف والتبريد",
+   "active": true
+  },
+  {
+   "id": "app-air-coolers",
+   "name": "مبردات الهواء",
+   "categoryId": "appliances",
+   "order": 34,
+   "icon": "device",
+   "group": "أجهزة التكييف والتبريد",
+   "active": true
+  },
+  {
+   "id": "app-ceiling-fans",
+   "name": "مراوح السقف",
+   "categoryId": "appliances",
+   "order": 35,
+   "icon": "device",
+   "group": "أجهزة التكييف والتبريد",
+   "active": true
+  },
+  {
+   "id": "app-floor-fans",
+   "name": "مراوح أرضية",
+   "categoryId": "appliances",
+   "order": 36,
+   "icon": "device",
+   "group": "أجهزة التكييف والتبريد",
+   "active": true
+  },
+  {
+   "id": "app-wall-fans",
+   "name": "مراوح جدارية",
+   "categoryId": "appliances",
+   "order": 37,
+   "icon": "device",
+   "group": "أجهزة التكييف والتبريد",
+   "active": true
+  },
+  {
+   "id": "app-dehumidifiers",
+   "name": "أجهزة إزالة الرطوبة",
+   "categoryId": "appliances",
+   "order": 38,
+   "icon": "device",
+   "group": "أجهزة التكييف والتبريد",
+   "active": true
+  },
+  {
+   "id": "app-heaters-electric",
+   "name": "الدفايات الكهربائية",
+   "categoryId": "appliances",
+   "order": 39,
+   "icon": "device",
+   "group": "أجهزة التدفئة",
+   "active": true
+  },
+  {
+   "id": "app-heaters-oil",
+   "name": "دفايات الزيت",
+   "categoryId": "appliances",
+   "order": 40,
+   "icon": "device",
+   "group": "أجهزة التدفئة",
+   "active": true
+  },
+  {
+   "id": "app-heaters-gas",
+   "name": "دفايات الغاز",
+   "categoryId": "appliances",
+   "order": 41,
+   "icon": "device",
+   "group": "أجهزة التدفئة",
+   "active": true
+  },
+  {
+   "id": "app-heaters-ceramic",
+   "name": "دفايات السيراميك",
+   "categoryId": "appliances",
+   "order": 42,
+   "icon": "device",
+   "group": "أجهزة التدفئة",
+   "active": true
+  },
+  {
+   "id": "app-water-heater-electric",
+   "name": "سخانات المياه الكهربائية",
+   "categoryId": "appliances",
+   "order": 43,
+   "icon": "device",
+   "group": "أجهزة التدفئة",
+   "active": true
+  },
+  {
+   "id": "app-water-heater-gas",
+   "name": "سخانات المياه الغازية",
+   "categoryId": "appliances",
+   "order": 44,
+   "icon": "device",
+   "group": "أجهزة التدفئة",
+   "active": true
+  },
+  {
+   "id": "app-vacuum",
+   "name": "المكانس الكهربائية",
+   "categoryId": "appliances",
+   "order": 45,
+   "icon": "device",
+   "group": "أجهزة التنظيف المنزلية",
+   "active": true
+  },
+  {
+   "id": "app-robot-vacuum",
+   "name": "المكانس الروبوتية",
+   "categoryId": "appliances",
+   "order": 46,
+   "icon": "device",
+   "group": "أجهزة التنظيف المنزلية",
+   "active": true
+  },
+  {
+   "id": "app-carpet-cleaners",
+   "name": "أجهزة تنظيف السجاد",
+   "categoryId": "appliances",
+   "order": 47,
+   "icon": "device",
+   "group": "أجهزة التنظيف المنزلية",
+   "active": true
+  },
+  {
+   "id": "app-steam-cleaners",
+   "name": "أجهزة تنظيف بالبخار",
+   "categoryId": "appliances",
+   "order": 48,
+   "icon": "device",
+   "group": "أجهزة التنظيف المنزلية",
+   "active": true
+  },
+  {
+   "id": "app-pressure-washers",
+   "name": "أجهزة غسيل الضغط",
+   "categoryId": "appliances",
+   "order": 49,
+   "icon": "device",
+   "group": "أجهزة التنظيف المنزلية",
+   "active": true
+  },
+  {
+   "id": "app-floor-cleaners",
+   "name": "مكائن تنظيف الأرضيات",
+   "categoryId": "appliances",
+   "order": 50,
+   "icon": "device",
+   "group": "أجهزة التنظيف المنزلية",
+   "active": true
+  },
+  {
+   "id": "app-home-theater",
+   "name": "أنظمة المسرح المنزلي",
+   "categoryId": "appliances",
+   "order": 51,
+   "icon": "device",
+   "group": "الأجهزة الصوتية والترفيهية",
+   "active": true
+  },
+  {
+   "id": "app-home-speakers",
+   "name": "سماعات منزلية",
+   "categoryId": "appliances",
+   "order": 52,
+   "icon": "device",
+   "group": "الأجهزة الصوتية والترفيهية",
+   "active": true
+  },
+  {
+   "id": "app-sound-systems",
+   "name": "مكبرات الصوت",
+   "categoryId": "appliances",
+   "order": 53,
+   "icon": "device",
+   "group": "الأجهزة الصوتية والترفيهية",
+   "active": true
+  },
+  {
+   "id": "app-radios",
+   "name": "أجهزة الراديو",
+   "categoryId": "appliances",
+   "order": 54,
+   "icon": "device",
+   "group": "الأجهزة الصوتية والترفيهية",
+   "active": true
+  },
+  {
+   "id": "app-satellite-receivers",
+   "name": "أجهزة استقبال الأقمار الصناعية",
+   "categoryId": "appliances",
+   "order": 55,
+   "icon": "device",
+   "group": "الأجهزة الصوتية والترفيهية",
+   "active": true
+  },
+  {
+   "id": "app-receivers",
+   "name": "الرسيفرات",
+   "categoryId": "appliances",
+   "order": 56,
+   "icon": "device",
+   "group": "الأجهزة الصوتية والترفيهية",
+   "active": true
+  },
+  {
+   "id": "app-iptv",
+   "name": "أجهزة IPTV",
+   "categoryId": "appliances",
+   "order": 57,
+   "icon": "device",
+   "group": "الأجهزة الصوتية والترفيهية",
+   "active": true
+  },
+  {
+   "id": "app-game-consoles",
+   "name": "أجهزة الألعاب",
+   "categoryId": "appliances",
+   "order": 58,
+   "icon": "device",
+   "group": "الأجهزة الصوتية والترفيهية",
+   "active": true
+  },
+  {
+   "id": "app-dvd-bluray",
+   "name": "أجهزة DVD وBlu-ray",
+   "categoryId": "appliances",
+   "order": 59,
+   "icon": "device",
+   "group": "الأجهزة الصوتية والترفيهية",
+   "active": true
+  },
+  {
+   "id": "app-led-bulbs",
+   "name": "المصابيح LED",
+   "categoryId": "appliances",
+   "order": 60,
+   "icon": "device",
+   "group": "الإضاءة المنزلية",
+   "active": true
+  },
+  {
+   "id": "app-chandeliers",
+   "name": "الثريات",
+   "categoryId": "appliances",
+   "order": 61,
+   "icon": "device",
+   "group": "الإضاءة المنزلية",
+   "active": true
+  },
+  {
+   "id": "app-table-lamps",
+   "name": "الأباجورات",
+   "categoryId": "appliances",
+   "order": 62,
+   "icon": "device",
+   "group": "الإضاءة المنزلية",
+   "active": true
+  },
+  {
+   "id": "app-floodlights",
+   "name": "كشافات الإنارة",
+   "categoryId": "appliances",
+   "order": 63,
+   "icon": "device",
+   "group": "الإضاءة المنزلية",
+   "active": true
+  },
+  {
+   "id": "app-smart-lighting",
+   "name": "الإضاءة الذكية",
+   "categoryId": "appliances",
+   "order": 64,
+   "icon": "device",
+   "group": "الإضاءة المنزلية",
+   "active": true
+  },
+  {
+   "id": "app-led-strips",
+   "name": "شرائط LED",
+   "categoryId": "appliances",
+   "order": 65,
+   "icon": "device",
+   "group": "الإضاءة المنزلية",
+   "active": true
+  },
+  {
+   "id": "app-outdoor-lighting",
+   "name": "وحدات الإنارة الخارجية",
+   "categoryId": "appliances",
+   "order": 66,
+   "icon": "device",
+   "group": "الإضاءة المنزلية",
+   "active": true
+  },
+  {
+   "id": "app-cctv",
+   "name": "كاميرات المراقبة",
+   "categoryId": "appliances",
+   "order": 67,
+   "icon": "device",
+   "group": "الأجهزة الإلكترونية المنزلية الذكية",
+   "active": true
+  },
+  {
+   "id": "app-alarm-systems",
+   "name": "أجهزة الإنذار",
+   "categoryId": "appliances",
+   "order": 68,
+   "icon": "device",
+   "group": "الأجهزة الإلكترونية المنزلية الذكية",
+   "active": true
+  },
+  {
+   "id": "app-smart-locks",
+   "name": "الأقفال الذكية",
+   "categoryId": "appliances",
+   "order": 69,
+   "icon": "device",
+   "group": "الأجهزة الإلكترونية المنزلية الذكية",
+   "active": true
+  },
+  {
+   "id": "app-smart-controllers",
+   "name": "أجهزة التحكم الذكي",
+   "categoryId": "appliances",
+   "order": 70,
+   "icon": "device",
+   "group": "الأجهزة الإلكترونية المنزلية الذكية",
+   "active": true
+  },
+  {
+   "id": "app-motion-sensors",
+   "name": "حساسات الحركة",
+   "categoryId": "appliances",
+   "order": 71,
+   "icon": "device",
+   "group": "الأجهزة الإلكترونية المنزلية الذكية",
+   "active": true
+  },
+  {
+   "id": "app-smart-home",
+   "name": "أجهزة المنزل الذكي",
+   "categoryId": "appliances",
+   "order": 72,
+   "icon": "device",
+   "group": "الأجهزة الإلكترونية المنزلية الذكية",
+   "active": true
+  },
+  {
+   "id": "app-spare-ovens",
+   "name": "قطع غيار الأفران",
+   "categoryId": "appliances",
+   "order": 73,
+   "icon": "device",
+   "group": "قطع الغيار والإكسسوارات",
+   "active": true
+  },
+  {
+   "id": "app-spare-fridges",
+   "name": "قطع غيار الثلاجات",
+   "categoryId": "appliances",
+   "order": 74,
+   "icon": "device",
+   "group": "قطع الغيار والإكسسوارات",
+   "active": true
+  },
+  {
+   "id": "app-spare-washers",
+   "name": "قطع غيار الغسالات",
+   "categoryId": "appliances",
+   "order": 75,
+   "icon": "device",
+   "group": "قطع الغيار والإكسسوارات",
+   "active": true
+  },
+  {
+   "id": "app-spare-ac",
+   "name": "قطع غيار المكيفات",
+   "categoryId": "appliances",
+   "order": 76,
+   "icon": "device",
+   "group": "قطع الغيار والإكسسوارات",
+   "active": true
+  },
+  {
+   "id": "app-spare-tv",
+   "name": "قطع غيار التلفزيونات",
+   "categoryId": "appliances",
+   "order": 77,
+   "icon": "device",
+   "group": "قطع الغيار والإكسسوارات",
+   "active": true
+  },
+  {
+   "id": "app-remotes",
+   "name": "أجهزة التحكم عن بعد",
+   "categoryId": "appliances",
+   "order": 78,
+   "icon": "device",
+   "group": "قطع الغيار والإكسسوارات",
+   "active": true
+  },
+  {
+   "id": "app-cables",
+   "name": "كابلات التوصيل",
+   "categoryId": "appliances",
+   "order": 79,
+   "icon": "device",
+   "group": "قطع الغيار والإكسسوارات",
+   "active": true
+  },
+  {
+   "id": "app-control-boards",
+   "name": "لوحات التحكم الإلكترونية",
+   "categoryId": "appliances",
+   "order": 80,
+   "icon": "device",
+   "group": "قطع الغيار والإكسسوارات",
+   "active": true
+  },
+  {
+   "id": "app-motors-pumps",
+   "name": "محركات ومضخات الأجهزة",
+   "categoryId": "appliances",
+   "order": 81,
+   "icon": "device",
+   "group": "قطع الغيار والإكسسوارات",
    "active": true
   }
- },
+ ],
  "branches": {
   "b-haddah": {
    "active": true,

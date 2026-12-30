@@ -5,7 +5,7 @@ import {
 } from './core.js';
 import {
   pageHeader, searchBar, doorChips, productCard, categoryTile, subTile, storeCard,
-  emptyState, offerCard, logo, apkImg, mask, apkSvg
+  emptyState, offerCard, logo, apkImg, mask, apkSvg, subsBlock
 } from './ui.js';
 import { rankedStores, fmtDist } from './geo.js';
 
@@ -31,8 +31,7 @@ export function pageCategories() {
   <div class="pad">${searchBar('البحث عن منتج ..')}</div>
   <div class="catchips">${cats.map((c) => `<button class="catchip ${c.id === activeCat ? 'on' : ''}" data-action="cat" data-id="${c.id}">
       ${c.image ? `<img src="${esc(c.image)}" alt="" loading="lazy"/>` : `<i>${icon(c.icon || 'tag', 18)}</i>`}<span>${esc(c.name)}</span></button>`).join('')}</div>
-  ${subs.length ? `<div class="subhead"><b>${esc(cat ? cat.name : '')}</b><small>${subs.length} قسم فرعي</small></div>
-    <div class="subtiles">${subs.map(subTile).join('')}</div>` : ''}
+  ${subs.length ? `<div class="subhead catname"><b>${esc(cat ? cat.name : '')}</b><small>${subs.length} قسم فرعي</small></div>${subsBlock(subs)}` : ''}
   <div class="segbar">
     <button class="seg ${tab === 'products' ? 'on' : ''}" data-action="tab" data-tab="products">${icon('mall', 16)} المنتجات (${products.length})</button>
     <button class="seg ${tab === 'stores' ? 'on' : ''}" data-action="tab" data-tab="stores">${icon('store', 16)} المتاجر (${stores.length})</button>
@@ -78,7 +77,7 @@ export function pageCategory(id) {
   const products = list('products').filter((p) => p.categoryId === id || subs.some((s) => s.id === p.subCategoryId));
   return `${pageHeader(c.name)}
   <div class="pad">${searchBar('ابحث عن منتج ..')}</div>
-  ${subs.length ? `<div class="subtiles">${subs.map(subTile).join('')}</div>` : ''}
+  ${subs.length ? subsBlock(subs) : ''}
   <div class="pgrid padtop">${products.map(productCard).join('') || emptyState('لا توجد منتجات في هذا التصنيف')}</div>`;
 }
 

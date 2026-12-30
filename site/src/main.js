@@ -231,7 +231,14 @@ document.addEventListener('change', (e) => {
   const target = form.querySelector(`select[name="${sel.dataset.dep}"]`); if (!target) return;
   let rows = []; try { rows = JSON.parse(sel.dataset.depRows || '[]'); } catch {}
   const opts = rows.filter((r) => !sel.value || r[2] === sel.value);
-  target.innerHTML = `<option value="">— بدون —</option>` + opts.map((r) => `<option value="${esc(r[0])}">${esc(r[1])}</option>`).join('');
+  const map = new Map();
+  opts.forEach((r) => { const g = r[3] || ''; if (!map.has(g)) map.set(g, []); map.get(g).push(r); });
+  let html = `<option value="">— بدون —</option>`;
+  map.forEach((items, g) => {
+    const o = items.map((r) => `<option value="${esc(r[0])}">${esc(r[1])}</option>`).join('');
+    html += g ? `<optgroup label="${esc(g)}">${o}</optgroup>` : o;
+  });
+  target.innerHTML = html;
 });
 
 /* تبويبات المحافظ (مشتريات / فوري / حوالة) بدون إعادة رسم */
@@ -319,6 +326,7 @@ document.addEventListener('submit', async (e) => {
         stock: fd.get('stock') === '' ? null : Number(fd.get('stock')),
         categoryId: String(fd.get('categoryId') || ''),
         subCategoryId: String(fd.get('subCategoryId') || ''),
+        doorId: ((state.data.categories || []).find((c) => c.id === String(fd.get('categoryId') || '')) || {}).doorId || '',
         deliveryTime: String(fd.get('deliveryTime') || '30-60 دقيقة'),
         desc: String(fd.get('desc') || ''),
         active: fd.get('active') === 'on',

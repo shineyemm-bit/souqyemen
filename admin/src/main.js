@@ -258,10 +258,17 @@ function wireSubSelect(form, d) {
   const catSel = form.querySelector('select[name="categoryId"]');
   const subSel = form.querySelector('select[name="subCategoryId"]');
   if (!catSel || !subSel) return;
-  const rows = (state.refs.subCategories || []).map((x) => [x._id, x.name || x._id, x.categoryId || '']);
+  const rows = (state.refs.subCategories || []).map((x) => [x._id, x.name || x._id, x.categoryId || '', x.group || '']);
   const fill = (cat, cur) => {
-    const list = rows.filter((r) => !cat || r[2] === cat);
-    subSel.innerHTML = `<option value="">— بدون —</option>` + list.map((r) => `<option value="${esc(r[0])}" ${cur === r[0] ? 'selected' : ''}>${esc(r[1])}</option>`).join('');
+    const list = rows.filter((r) => !cat || r[2] === cat).sort((a, b) => a[1].localeCompare(b[1], 'ar'));
+    const map = new Map();
+    list.forEach((r) => { const g = r[3] || ''; if (!map.has(g)) map.set(g, []); map.get(g).push(r); });
+    let html = `<option value="">— بدون —</option>`;
+    map.forEach((items, g) => {
+      const o = items.map((r) => `<option value="${esc(r[0])}" ${cur === r[0] ? 'selected' : ''}>${esc(r[1])}</option>`).join('');
+      html += g ? `<optgroup label="${esc(g)}">${o}</optgroup>` : o;
+    });
+    subSel.innerHTML = html;
   };
   fill(catSel.value, d && d.subCategoryId ? d.subCategoryId : '');
   catSel.addEventListener('change', () => fill(catSel.value, ''));
