@@ -7,6 +7,8 @@ import {
 } from './core.js';
 import { requestGeo, clearGeo } from './geo.js';
 import { bottomNav, drawer, fabs, emptyState } from './ui.js';
+import { bindDd } from './dd.js';
+bindDd();
 import { pageHome } from './home.js';
 import {
   pageCategories, pageSub, pageDoor, pageCategory, pageProduct, pageSearch, pageStores, pageStore,
@@ -335,6 +337,7 @@ document.addEventListener('submit', async (e) => {
         storeName: (state.data.stores || []).find((s) => s.id === f.dataset.store)?.name || ''
       };
       if (!data.name || data.price === null) return toast('الاسم والسعر مطلوبان');
+      if (!data.categoryId) return toast('اختر القسم الرئيسي للمنتج');
       await saveProduct(f.dataset.store, f.dataset.id || '', data);
       toast(f.dataset.id ? 'تم حفظ التعديلات ✓' : 'تم نشر المنتج ✓');
       await loadData();

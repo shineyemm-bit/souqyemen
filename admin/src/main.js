@@ -9,6 +9,8 @@ import { state } from './state.js';
 import { esc, el, toast, friendly, fmtSize, stripId } from './util.js';
 import { COLLECTIONS, BY_ID, LABELS, NUMKEYS, SELECTS, STATUS, NAV, hintFor, ICON_KEYS } from './config.js';
 import { mediaField, initMedia, bindMedia, compressImage } from './media.js';
+import { ddField, ddGroupsFromRows, bindDd } from './dd.js';
+bindDd();
 
 bindMedia();
 
@@ -210,6 +212,20 @@ function fieldHtml(c, d, k) {
     const opts = ICON_KEYS.includes(cur) || !cur ? ICON_KEYS : [cur, ...ICON_KEYS];
     return `<label>${esc(lab)}<select name="icon"><option value="">— بدون —</option>${opts.map((o) => `<option value="${esc(o)}" ${cur === o ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>${hb}</label>`;
   }
+  if (k === 'categoryId' || k === 'subCategoryId') {
+    const doors = (state.refs || {}).doors || [];
+    const cats = (state.refs || {}).categories || [];
+    const subs = (state.refs || {}).subCategories || [];
+    const rows = subs.map((x) => [x._id, x.name || x._id, x.categoryId || '', x.group || '']);
+    if (k === 'categoryId') {
+      const groups = [];
+      doors.forEach((dr) => { const items = cats.filter((c) => c.doorId === dr._id).map((c) => ({ id: c._id, name: c.name })); if (items.length) groups.push({ label: dr.name || dr._id, items }); });
+      const rest = cats.filter((c) => !doors.some((dr) => dr._id === c.doorId)).map((c) => ({ id: c._id, name: c.name }));
+      if (rest.length) groups.push({ label: 'أقسام أخرى', items: rest });
+      return `<label>${esc(lab)}${ddField({ name: 'categoryId', value: v || '', groups, placeholder: 'اختر القسم الرئيسي', dep: 'subCategoryId', depRows: rows })}${hb}</label>`;
+    }
+    return `<label>${esc(lab)}${ddField({ name: 'subCategoryId', value: v || '', groups: ddGroupsFromRows(rows, d.categoryId || ''), placeholder: 'اختر القسم الفرعي' })}${hb}</label>`;
+  }
   if (SELECTS[k]) {
     const rows = ((state.refs || {})[SELECTS[k]] || []).map((x) => [x._id, x.name || x.title || x._id, x.categoryId || x.categoryIds || '']);
     if (k === 'subCategoryId') {
@@ -304,6 +320,7 @@ async function saveEdit(e) {
     out[k] = String(v);
   }
   if (c.media && c.media.images) out.image = (out.images || [])[0] || '';
+  if (c.id === 'products' && !out.categoryId) return toast('اختر القسم الرئيسي للمنتج', 'err');
   if (out.storeId) { const s = (state.refs.stores || []).find((x) => x._id === out.storeId); if (s) out.storeName = s.name || ''; }
   if (out.categoryId === undefined && c.id === 'products') out.categoryId = '';
   out.id = id; out.updatedAt = serverTimestamp();

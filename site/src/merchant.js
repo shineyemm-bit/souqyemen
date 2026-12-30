@@ -1,6 +1,7 @@
 import { icon } from './icons.js';
 import { state, esc, list, find, money, toast } from './core.js';
 import { pageHeader, emptyState } from './ui.js';
+import { ddField, ddGroupsFromRows } from './dd.js';
 
 /* ================= ضغط الصور في المتصفح قبل الحفظ (بدون أي خدمة خارجية) ================= */
 export function compressImage(file, maxSide = 900, quality = 0.7) {
@@ -118,7 +119,9 @@ export function pageMerchantProduct(id) {
   if (rest.length) catRows.push({ door: 'أقسام أخرى', items: rest });
   const cats = allCats;
   const subs = list('subCategories');
-  const d = p || { name: '', price: '', oldPrice: '', unit: 'حبة', desc: '', stock: '', deliveryTime: st.deliveryTime || '30-60 دقيقة', categoryId: cats[0]?.id || '', subCategoryId: '', images: [], active: true };
+  const subRows = subs.map((s2) => [s2.id, s2.name, s2.categoryId || '', s2.group || '']);
+  const catGroups = catRows.map((g) => ({ label: g.door, items: g.items.map((c) => ({ id: c.id, name: c.name })) }));
+  const d = p || { name: '', price: '', oldPrice: '', unit: 'حبة', desc: '', stock: '', deliveryTime: st.deliveryTime || '30-60 دقيقة', categoryId: '', subCategoryId: '', images: [], active: true };
   return `${pageHeader(p ? 'تعديل منتج' : 'إضافة منتج')}
   <form class="form padtop" data-form="product" data-store="${esc(st.id)}" data-id="${esc(id || '')}">
     ${imagePicker('images', d.images || (d.image ? [d.image] : []))}
@@ -131,8 +134,12 @@ export function pageMerchantProduct(id) {
       <label>الوحدة<select name="unit">${['حبة', 'كيلو جرام', 'كرتون', 'لتر', 'علبة', 'حزمة'].map((u) => `<option ${d.unit === u ? 'selected' : ''}>${u}</option>`).join('')}</select></label>
       <label>المخزون<input name="stock" type="number" min="0" step="1" value="${esc(d.stock ?? '')}" placeholder="غير محدود"/></label>
     </div>
-    <label>القسم الرئيسي<select name="categoryId" required data-dep="subCategoryId" data-dep-rows="${esc(JSON.stringify(subs.map((s) => [s.id, s.name, s.categoryId || '', s.group || ''])))}">${catRows.map((g) => `<optgroup label="${esc(g.door)}">${g.items.map((c) => `<option value="${c.id}" ${d.categoryId === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</optgroup>`).join('')}</select></label>
-    <label>القسم الفرعي<select name="subCategoryId" data-subsel><option value="">— بدون —</option>${groupedOptions(subs.filter((s) => s.categoryId === d.categoryId), d.subCategoryId)}</select></label>
+    <div class="fld"><span class="fld-l">القسم الرئيسي</span>
+      ${ddField({ name: 'categoryId', value: d.categoryId || '', placeholder: 'اختر القسم الرئيسي', groups: catGroups, dep: 'subCategoryId', depRows: subRows })}
+    </div>
+    <div class="fld"><span class="fld-l">القسم الفرعي</span>
+      ${ddField({ name: 'subCategoryId', value: d.subCategoryId || '', placeholder: 'اختر القسم الفرعي', groups: ddGroupsFromRows(subRows, d.categoryId || '') })}
+    </div>
     <label>مدة التوصيل<input name="deliveryTime" value="${esc(d.deliveryTime || '')}" placeholder="30-60 دقيقة"/></label>
     <label>الوصف<textarea name="desc" rows="3" placeholder="تفاصيل المنتج">${esc(d.desc || '')}</textarea></label>
     <label class="checkline"><input type="checkbox" name="active" ${d.active === false ? '' : 'checked'}/> <span>إظهار المنتج في الموقع</span></label>
